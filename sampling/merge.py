@@ -1,26 +1,11 @@
 #
 # Merge many per-scan result files into one final table + metadata.
-#
-# Adapted from MLlikelihoods/misc/merge.py, hardened to also work on
-# UNFINISHED runs (e.g. a cluster job that was killed mid-scan):
-#
-#   completed scan : results-<suffix>-<n>.csv + results-<suffix>-<n>.json
-#   unfinished scan: table-<suffix>-<n>.csv   + metadata.json (same directory)
-#
-# table-*.csv is written incrementally (flushed every buffer_size points), so
-# it holds real, usable rows even if the process never reached the final
-# merge/rename step; metadata.json is written once at the very start of the
-# scan (see utils.create_metadata) and only gains x_min/x_max/y_min/y_max and
-# nLL_*_max after a successful run (see utils.update_metadata) - so those
-# fields are simply absent for an unfinished job. This script recomputes the
-# yield/likelihood extrema (x_min/x_max/y_min/y_max) directly from the merged
-# data instead of trusting each chunk to have already computed them, so they
-# always match whatever actually ended up in the merged table. Every other
-# config field is backfilled across chunks - a value missing or None in one
-# chunk's metadata.json is taken from another chunk that has it - and
-# nLL_*_max, which normally can't be recovered from the per-point data, falls
-# back to an upper bound read off the merged table if no chunk recorded a
-# real fit.
+# Handles both completed runs (results-<suffix>-<n>.csv/.json) and ones
+# killed mid-scan (table-<suffix>-<n>.csv + a shared metadata.json).
+# x_min/x_max/y_min/y_max, nLL_*_max and lower_limits/upper_limits are
+# recomputed from the merged data rather than trusted/backfilled from a
+# chunk, since an unfinished chunk may lack them and merged chunks may
+# have been sampled over different ranges.
 #
 import argparse
 import glob
@@ -30,30 +15,14 @@ import os
 import numpy as np
 import pandas as pd
 
-#: Mirrors likelihood.NAN_PLACEHOLDER - a row with a likelihood at or beyond
-#: this magnitude marks a failed evaluation and is dropped before merging.
-#: Kept as a local constant (not imported) so this script stays independent
-#: of the sampler's heavy dependencies (tensorflow/jax/spey/pyhf).
-NAN_PLACEHOLDER = 1e10
-#: Mirrors likelihood.N_LIKELIHOOD_COLUMNS - the last N columns of every row
-#: are the likelihood values, everything before that is bin yields.
-N_LIKELIHOOD_COLUMNS = 8
-#: Metadata keys that are per-chunk summaries, recomputed fresh from the
-#: merged data (x_min/x_max/y_min/y_max) or reduced across chunks
-#: (nLL_*_max) rather than copied verbatim from any one input file.
+NAN_PLACEHOLDER = 1e10  # must match likelihood.NAN_PLACEHOLDER
+N_LIKELIHOOD_COLUMNS = 8  # must match likelihood.N_LIKELIHOOD_COLUMNS
+#: Keys recomputed/reduced from the merged data, not copied from a chunk.
 _COMPUTED_KEYS = ("x_min", "x_max", "y_min", "y_max",
                    "nLL_exp_max", "nLL_obs_max", "nLLA_exp_max", "nLLA_obs_max")
 
 
 def find_input_files(input_patterns):
-    """Expand the glob patterns into a sorted, de-duplicated file list.
-
-    Args:
-        input_patterns (list[str]): Wildcard patterns, e.g. ``'tables/*/table-*.csv'``.
-
-    Returns:
-        list[str]: Matching paths, sorted for reproducible merge order.
-    """
     all_files = set()
     for pattern in input_patterns:
         matches = glob.glob(pattern)
@@ -64,19 +33,7 @@ def find_input_files(input_patterns):
 
 
 def find_metadata_for_csv(csv_path):
-    """Locate the metadata sidecar for one result CSV.
-
-    Tries the completed-run convention first (``<basename>.json`` next to
-    the CSV), then falls back to the unfinished-run convention (a shared
-    ``metadata.json`` in the same directory, written once at scan start).
-
-    Args:
-        csv_path (str): Path to a ``results-*.csv`` or ``table-*.csv`` file.
-
-    Returns:
-        str or None: Path to the metadata file, or ``None`` if neither
-        convention matches anything on disk.
-    """
+    """Completed: <basename>.json. Unfinished: sibling metadata.json."""
     same_name = os.path.splitext(csv_path)[0] + ".json"
     if os.path.isfile(same_name):
         return same_name
@@ -87,26 +44,7 @@ def find_metadata_for_csv(csv_path):
 
 
 def read_csv_robust(path):
-    """Read one result CSV, tolerating a truncated final line.
-
-    A process killed mid-write (the common case for an unfinished cluster
-    job) can leave a partial last row - fewer fields than the header, cut
-    off mid-number. pandas does not treat this as a parse error (a short
-    row is just padded with NaN), so a truncated row would otherwise slip
-    through silently; every sampled row is always a complete set of real
-    floats, so any row containing NaN here can only be that kind of
-    truncation and is dropped. Lines with *too many* fields are skipped
-    with a warning by pandas itself (``on_bad_lines='warn'``); a file that
-    fails to parse at all, or that has no usable rows left, is skipped
-    entirely.
-
-    Args:
-        path (str): Path to the CSV file.
-
-    Returns:
-        pandas.DataFrame or None: The parsed rows, or ``None`` if the file
-        could not be read or contained no usable rows.
-    """
+    """Drops a truncated final row (NaN means cut off mid-write; real rows never are)."""
     if os.path.getsize(path) == 0:
         print(f"[WARNING] Skipping empty file: {path}")
         return None
@@ -129,18 +67,7 @@ def read_csv_robust(path):
 
 
 def drop_placeholder_rows(df):
-    """Remove rows whose likelihood columns carry the NaN/inf placeholder.
-
-    Mirrors ``utils.find_placeholder_rows`` - a value written as
-    ``+/-NAN_PLACEHOLDER`` means that point's likelihood evaluation failed
-    and carries no usable information.
-
-    Args:
-        df (pandas.DataFrame): Merged result rows.
-
-    Returns:
-        tuple: ``(clean_df, n_dropped)``.
-    """
+    """Drops rows carrying the NaN/inf likelihood placeholder (mirrors utils.find_placeholder_rows)."""
     if df.shape[1] < N_LIKELIHOOD_COLUMNS:
         return df, 0
     likelihoods = df.iloc[:, -N_LIKELIHOOD_COLUMNS:].to_numpy(dtype=float)
@@ -150,22 +77,7 @@ def drop_placeholder_rows(df):
 
 
 def merge_csv_files(input_patterns, output_file):
-    """Collect, validate, clean and concatenate all matching result CSVs.
-
-    Files with a column layout that does not match the first successfully
-    read file are excluded (and reported), rather than silently unioned
-    with NaN-filled columns - mixing schemas from different analyses is
-    almost always a mistake, not something to paper over.
-
-    Args:
-        input_patterns (list[str]): Wildcard patterns locating CSV files.
-        output_file (str): Path the merged CSV will be written to.
-
-    Returns:
-        tuple: ``(merged_df, used_files)`` - the cleaned, concatenated data
-        and the list of CSV files actually included in it. ``merged_df`` is
-        ``None`` if nothing usable was found.
-    """
+    """Excludes files whose columns don't match the rest, instead of unioning with NaNs."""
     all_files = find_input_files(input_patterns)
     if not all_files:
         print("No CSV files found matching the given patterns.")
@@ -217,23 +129,7 @@ def merge_csv_files(input_patterns, output_file):
 
 
 def compute_extrema(df):
-    """Compute per-column min/max directly from the merged data.
-
-    This is the key difference from relying on each chunk's own recorded
-    x_min/x_max/y_min/y_max: those fields only exist once a scan has
-    finished (see utils.update_metadata), so an unfinished job's
-    metadata.json never has them. Computing straight from the final,
-    cleaned, merged table works regardless of whether every input was
-    complete, and is always consistent with what actually got merged.
-
-    Args:
-        df (pandas.DataFrame): Cleaned, merged result rows.
-
-    Returns:
-        dict: ``{'x_min': [...], 'x_max': [...], 'y_min': [...], 'y_max': [...]}``,
-        as plain Python lists (JSON-serialisable), or empty lists for a
-        column group that doesn't exist (e.g. fewer than 8 columns total).
-    """
+    """x_min/x_max/y_min/y_max, recomputed since an unfinished chunk lacks them."""
     if df.shape[1] <= N_LIKELIHOOD_COLUMNS:
         return {"x_min": [], "x_max": [], "y_min": [], "y_max": []}
     values = df.to_numpy(dtype=float)
@@ -247,39 +143,50 @@ def compute_extrema(df):
     }
 
 
-def merge_json_metadata(csv_files, computed_extrema, output_json):
-    """Merge the metadata sidecars for a set of result CSVs.
+def recompute_channel_limits(df, merged_metadata):
+    """lower_limits/upper_limits (+ matching scan_limits entry), recomputed
+    since backfilling would keep only one chunk's range, not the union."""
+    lower = merged_metadata.get("lower_limits")
+    upper = merged_metadata.get("upper_limits")
+    channels = merged_metadata.get("channels")
+    scan_limits = merged_metadata.get("scan_limits")
+    if not lower or not upper or not channels:
+        return
 
-    Locates each CSV's metadata via :func:`find_metadata_for_csv` (handling
-    both completed- and unfinished-run naming conventions), deduplicates
-    metadata files shared by several CSVs in the same directory (multiple
-    ``scans`` chunks share one ``metadata.json``), and combines them:
+    variant_idx = next((i for i, c in enumerate(channels) if len(c) == len(lower)), None)
+    if variant_idx is None:
+        print("[WARNING] Could not match lower_limits/upper_limits to a channels "
+              "variant by length; leaving them as backfilled from the first chunk "
+              "(may not bound the full merged data).")
+        return
 
-    * run configuration is merged field-by-field across all chunks: a key
-      missing or recorded as ``None`` in one chunk is backfilled from
-      another chunk that has it, with a warning only when two chunks both
-      have a real value and it disagrees (``seed`` excepted, since every
-      chunk legitimately has its own);
-    * ``x_min``/``x_max``/``y_min``/``y_max`` come from ``computed_extrema``
-      (derived from the actual merged data), not from the chunks;
-    * ``nLL_*_max`` (from the one-time maximum-likelihood fit, which cannot
-      be recovered from the per-point data) is taken as the best value
-      across whichever chunks actually have it. If no chunk has it, it
-      falls back to an upper bound read off the merged table (the best
-      mu=0/mu=1 value found for that quantity); only left ``None`` - never
-      a placeholder ``inf``, which is not valid JSON - if the table itself
-      lacks those columns.
+    chnames = list(channels[variant_idx].keys())
+    new_lower, new_upper = list(lower), list(upper)
+    unmatched = []
+    for i, ch in enumerate(chnames):
+        cols = [c for c in df.columns if c == ch or c.startswith(f"{ch}-")]
+        if not cols:
+            unmatched.append(ch)
+            continue
+        new_lower[i] = float(df[cols].to_numpy(dtype=float).min())
+        new_upper[i] = float(df[cols].to_numpy(dtype=float).max())
 
-    Args:
-        csv_files (list[str]): Result CSVs that were actually merged.
-        computed_extrema (dict): Output of :func:`compute_extrema`.
-        output_json (str): Path the merged metadata will be written to.
+    merged_metadata["lower_limits"] = new_lower
+    merged_metadata["upper_limits"] = new_upper
+    if scan_limits is not None and variant_idx < len(scan_limits):
+        scan_limits[variant_idx] = [[lo, hi] for lo, hi in zip(new_lower, new_upper)]
 
-    Returns:
-        dict or None: The merged metadata, or ``None`` if no metadata file
-        could be found for any input CSV (the merged CSV is still valid;
-        there is simply no configuration to report).
-    """
+    if unmatched:
+        print(f"[INFO] {len(unmatched)} channel(s) in lower_limits/upper_limits have no "
+              f"matching column in the merged table (e.g. {unmatched[0]!r}) - left at "
+              "their backfilled value, likely intentionally excluded via remove_channels.")
+    print(f"Recomputed lower_limits/upper_limits for {len(chnames) - len(unmatched)}/"
+          f"{len(chnames)} channels from the actual merged data.")
+
+
+def merge_json_metadata(csv_files, computed_extrema, output_json, merged_df=None):
+    """Backfills config fields across chunks; see recompute_channel_limits
+    for the lower_limits/upper_limits handling when merged_df is given."""
     metadata_paths = []
     seen = set()
     missing_for = []
@@ -315,9 +222,7 @@ def merge_json_metadata(csv_files, computed_extrema, output_json):
         loaded_metadata.append((meta_path, metadata))
 
         if not any(key in metadata for key in ("x_min", "nLL_exp_max")):
-            # written by create_metadata but never updated: the run this
-            # chunk came from was killed/still running when we read it
-            any_unfinished = True
+            any_unfinished = True  # never updated past creation: run was killed/still running
 
         for key in nll_max:
             entry = metadata.get(key)
@@ -329,12 +234,6 @@ def merge_json_metadata(csv_files, computed_extrema, output_json):
         print("[WARNING] No metadata file could be read - writing the merged CSV without metadata.")
         return None
 
-    # Generic config fields: a value missing or recorded as None in one
-    # chunk's metadata.json (e.g. a killed run can be missing keys that are
-    # only filled in by a later step) is backfilled from whichever other
-    # chunk has it, instead of only ever looking at the first file found.
-    # Two chunks that both have a real, differing value are a genuine
-    # inconsistency and are reported, not silently picked between.
     merged_metadata = {}
     for meta_path, metadata in loaded_metadata:
         for key, value in metadata.items():
@@ -346,18 +245,13 @@ def merge_json_metadata(csv_files, computed_extrema, output_json):
                 print(f"[WARNING] Inconsistent value for {key!r} across chunks: "
                       f"{merged_metadata[key]!r} vs {value!r} ({meta_path})")
 
-    # nLL_*_max (the one-time maximum-likelihood fit) cannot be recovered
-    # from the per-point data in general - but if no chunk has it, the best
-    # (lowest) nLL actually observed among that quantity's mu=0/mu=1
-    # evaluations in the merged table is a valid upper bound on it (the free
-    # fit is at least as good as either fixed-mu point), and a better-than-
-    # nothing stand-in. mu_hat is left None since it isn't known this way.
+    # Fallback: min(mu=0, mu=1) nLL in the table is a valid upper bound on
+    # nLL_*_max (the free fit is at least as good as either fixed-mu point).
     y_min = computed_extrema.get("y_min") or []
     if len(y_min) == N_LIKELIHOOD_COLUMNS:
-        # column order is [nLL_exp_mu0, nLL_exp_mu1, nLL_obs_mu0, nLL_obs_mu1,
-        # nLLA_exp_mu0, nLLA_exp_mu1, nLLA_obs_mu0, nLLA_obs_mu1] (see
-        # likelihood.py's likelihoods_to_save) - each nLL_*_max pairs with
-        # its own mu0/mu1 columns two apart.
+        # column order per likelihood.py's likelihoods_to_save: [nLL_exp_mu0,
+        # nLL_exp_mu1, nLL_obs_mu0, nLL_obs_mu1, nLLA_exp_mu0, nLLA_exp_mu1,
+        # nLLA_obs_mu0, nLLA_obs_mu1]
         fallback_columns = {
             "nLL_exp_max": (0, 1), "nLL_obs_max": (2, 3),
             "nLLA_exp_max": (4, 5), "nLLA_obs_max": (6, 7),
@@ -376,6 +270,9 @@ def merge_json_metadata(csv_files, computed_extrema, output_json):
     merged_metadata["merged"] = True
     merged_metadata["partial_merge"] = any_unfinished
     merged_metadata["n_source_files"] = len(csv_files)
+
+    if merged_df is not None:
+        recompute_channel_limits(merged_df, merged_metadata)
 
     with open(output_json, "w") as f:
         json.dump(merged_metadata, f, indent=4)
@@ -404,4 +301,4 @@ if __name__ == "__main__":
     merged_df, used_csv_files = merge_csv_files(args.input_patterns, merged_csv_file)
     if merged_df is not None:
         extrema = compute_extrema(merged_df)
-        merge_json_metadata(used_csv_files, extrema, merged_json_file)
+        merge_json_metadata(used_csv_files, extrema, merged_json_file, merged_df=merged_df)
