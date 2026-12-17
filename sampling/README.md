@@ -12,12 +12,20 @@ learn.
 
 ## Setup
 
+With `venv`:
+
 ```bash
 python3.11 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Everything runs on CPU.
+Or with conda:
+
+```bash
+conda create -n sampling python=3.11
+conda activate sampling
+pip install -r requirements.txt
+```
 
 ## Contents
 
@@ -52,8 +60,8 @@ of total yields instead of generating them (`--start_index N` picks one row
 from that file).
 
 `parameters.yaml` is a multi-document YAML file: the first document holds
-settings that apply to every analysis, and each one after it describes a single
-analysis. The minimal version is
+settings that apply to every analysis, and each one after it describes a
+single analysis, e.g.
 
 ```yaml
 ---
@@ -70,24 +78,40 @@ analysis : '1911.06660'
 include  : cards/1911.06660.yaml
 ```
 
-That is the whole input. `include` pulls in the card, which supplies the
-workspace files, the channel roles and the background yields; anything not set
-anywhere falls back to `default_params.py`. `analyses` selects which of the
-documents actually run — use `'all'` for every one of them, or list the ones you
-want, so a file can carry many analyses and you enable them a few at a time.
+`include` pulls in the card, which supplies the workspace files, the channel
+roles and the background yields; anything not set anywhere falls back to
+`default_params.py`. `analyses` selects which of the documents actually run —
+use `'all'` for every one of them, or list the ones you want, so a file can
+carry many analyses and you enable them a few at a time.
 
 Both arguments are optional: `sample.py` reads `parameters.yaml` and logs to
 `logs/` when they are omitted.
 
+Each analysis's workspace files are expected at `input_folder/<analysis>/`.
+If that folder doesn't exist, `sample.py` unpacks `input_folder/<analysis>.tar.gz`
+automatically — nothing needs to be unpacked by hand.
+
 ### What you get
 
-Under `output_folder`, one directory per scan (`1911.06660-0`, `-1`, …), each
-holding a CSV and its metadata JSON:
+Under `output_folder`, one directory per scan: `<analysis>-<dir_index>`
+(`dir_index` just enumerates existing output folders for that analysis, so a
+second run doesn't overwrite the first). With `cluster: True`, a third
+component is appended, `<analysis>-<dir_index>-<task_id>`, `task_id` being
+`SLURM_ARRAY_TASK_ID` (or `0` outside an array job) — this project's own
+sweep scripts run this way, but a local run is simpler with `cluster: False`.
+
+Each such directory holds the result CSV and its metadata JSON, named after
+the background file and patchset used, e.g. `results-BkgOnly-patchset-0.csv`
+and `results-BkgOnly-patchset-0.json`:
 
 ```
-QCR1cut_cuts-0,QCR2cut_cuts-0,SR1cut_cuts-0,...,nLL_exp_mu0,nLL_exp_mu1,nLL_obs_mu0,nLL_obs_mu1,nLLA_...
-+69.47934011,  +29.37824469,  +22.64258016, ...,+107.44972418,+115.00416987,+108.53965958,+111.00750596,...
+SR1cut_cuts-0,SR2cut_cuts-0,nLL_exp_mu0,nLL_exp_mu1,nLL_obs_mu0,nLL_obs_mu1,nLLA_exp_mu0,nLLA_exp_mu1,nLLA_obs_mu0,nLLA_obs_mu1
++4.62152246,+15.64553721,+98.96541935,+100.07598029,+99.58629306,+101.80678991,+98.96541935,+100.07598020,+99.05921692,+100.09343131
 ```
+
+(the shipped `parameters.yaml` sets `removeCRsVRs: true` for this analysis,
+so the three control-region bins aren't sampled or written out — only the
+two signal-region columns appear.)
 
 One column per bin, holding the **total yield** (background + sampled signal),
 followed by the eight likelihood columns: negative log-likelihood at `mu=0` and
@@ -144,6 +168,7 @@ Everything has a default; these are the ones that change what you get.
 | `removeCRsVRs`, `remove_channels` | Drop channels from the fit entirely. Requires signal leakage off. |
 | `low_lim_samples` | Bisection steps in the lower-limit probe. See below. |
 | `bkg_unc_samples` | Background-uncertainty samples used when building the model. |
+| `cluster` | `True` for a Slurm array job (seeds and output folders keyed by `SLURM_ARRAY_TASK_ID`); `False` for a local run. See "What you get" below. |
 
 
 ---
@@ -232,9 +257,10 @@ run's metadata JSON as `lower_limits` / `upper_limits`. To stop paying for them
 every time, copy them into the card:
 
 1. Run once with your settings and let the sampler compute the limits.
-2. Open the run's `metadata.json` and take `lower_limits` and `upper_limits` —
-   they are TOTAL yields, in the card's bin order, exactly the form the card
-   wants.
+2. Open the run's metadata JSON (named after the result CSV, e.g.
+   `results-BkgOnly-patchset-0.json`) and take `lower_limits` and
+   `upper_limits` — they are TOTAL yields, in the card's bin order, exactly
+   the form the card wants.
 3. Replace the `scan_limits` entry for that patchset with `[min, max]` pairs
    built from them, one per bin.
 4. Update `scan_limits_context` to the settings you just ran with, so the
@@ -242,6 +268,23 @@ every time, copy them into the card:
 
 Steps 3 and 4 go together: a `scan_limits` block that does not agree with its
 context is the one thing the sampler cannot detect.
+
+---
+
+## Switching the GPU on
+
+The scan runs on CPU by default: `likelihood.py` sets `CUDA_VISIBLE_DEVICES=-1`
+and `sample.py` forces JAX onto `cpu`. To use a GPU instead, remove/comment
+out the `os.environ["CUDA_VISIBLE_DEVICES"] = "-1"` line near the top of
+`likelihood.py`, and the `jax.config.update('jax_platforms', 'cpu')` line in
+`sample.py`; TensorFlow will then pick up a visible GPU automatically. Note
+that the `jax` build pinned in `requirements.txt` is CPU-only, so using a GPU
+for the JAX-backed parts also needs a CUDA-enabled `jaxlib` installed
+separately. In testing, this made the scan slower rather than faster: each point is a
+small, independent evaluation, so GPU kernel-launch and data-transfer
+overhead outweighs the actual compute, and the scan's parallel worker
+processes would all contend for the same GPU instead of really running in
+parallel. So it isn't the default - but it's there to try.
 
 ---
 ## Author

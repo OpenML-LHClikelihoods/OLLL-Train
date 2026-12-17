@@ -24,7 +24,7 @@ keep_files : False
 fit_bkg : False
 spey_verbose_lvl : 0
 removeCRsVRs : False
-cluster : True
+cluster : False
 # Edit the settings below to overwrite the general settings above
 ---
 analysis : '1909.09226'
@@ -39,6 +39,7 @@ points : 50
 bkg_unc_samples : 10
 signal_leakage_CR: False
 removeCRsVRs : true
+low_lim_samples : 8
 ---
 analysis : '1911.12606'
 include : cards/1911.12606-sigunc22.yaml
