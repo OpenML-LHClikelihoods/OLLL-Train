@@ -10,11 +10,22 @@ learn.
 
 ---
 
+## Setup
+
+```bash
+python3.11 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+```
+
+Everything runs on CPU.
+
 ## Contents
 
 | path | what it is |
 |---|---|
-| `sample.py` | The main script. Run this. |
+| `sample.py` | The main script. Run this to generate data. |
+| `merge.py` | Merge the per-scan result files into one table + metadata. |
+| `correct_csv.py` | Filter a merged table before training (drop likely non-converged points). |
 | `parameters.yaml` | Example input file: global settings plus one document per analysis. |
 | `cards/` | One card per analysis — workspace files, channel roles, published background yields, precomputed scan limits. |
 | `default_params.py` | Every scan parameter with its default value. |
@@ -35,6 +46,10 @@ From this directory:
 ```bash
 python sample.py parameters.yaml --log_dir logs
 ```
+
+Optional flags: `--start <file.csv>` starts the chains from points in a CSV
+of total yields instead of generating them (`--start_index N` picks one row
+from that file).
 
 `parameters.yaml` is a multi-document YAML file: the first document holds
 settings that apply to every analysis, and each one after it describes a single
@@ -82,6 +97,38 @@ box and the per-column extrema.
 
 ---
 
+## Merging
+
+One scan produces one chunk. Merge chunks from one or more scans/analyses
+into a single table + metadata:
+
+```bash
+python merge.py 'tables/<analysis>-*/results-*.csv' -o tables/<analysis>-merged
+```
+
+Also works directly on unfinished runs (`table-*.csv` + `metadata.json`, left
+behind by a killed job), so a scan doesn't need to finish to be usable.
+
+---
+
+## Cleaning
+
+Before training a surrogate, filter out points where the optimizer likely
+failed to converge:
+
+```bash
+python correct_csv.py tables/<analysis>-merged.csv -o tables/<analysis>-clean.csv \
+    --z 5 --nll 400 --delta 100
+```
+
+`--z` drops rows by per-column z-score, `--nll` drops rows where any `*_mu1`
+likelihood exceeds the threshold, `--delta` drops rows where any
+`2*(mu1-mu0)` exceeds it; filters apply in that order. Use `--dry-run` to
+preview without writing, `--save-plot`/`--no-plot` to control diagnostic
+plots.
+
+---
+
 ## The parameters worth knowing
 
 Everything has a default; these are the ones that change what you get.
@@ -90,13 +137,56 @@ Everything has a default; these are the ones that change what you get.
 |---|---|
 | `scans`, `points` | Number of chains and points per chain. `processes` runs chains in parallel. |
 | `SR_sigma`, `CR_sigma`, `VR_sigma` | Proposal step size, as a fraction of each bin's range. |
-| `start_method` | `'random'`, `'gauss'`, `'edges'` or `'default'` (zero signal). |
+| `start_method` | `'random'`, `'fine-tune'`, `'edges'` or `'default'`. |
 | `scan_criterion` | Which likelihood the chain accepts on; `'mu1'` picks one of the `nLL_*_mu1` at random per scan. |
 | `sig_rel_unc` | Relative uncertainty on the injected signal. Set it in the **card**, not here — the card wins. |
 | `signal_leakage_CR/VR` | Whether signal may appear in control/validation regions; `*_spread` sets how much. |
 | `removeCRsVRs`, `remove_channels` | Drop channels from the fit entirely. Requires signal leakage off. |
 | `low_lim_samples` | Bisection steps in the lower-limit probe. See below. |
 | `bkg_unc_samples` | Background-uncertainty samples used when building the model. |
+
+
+---
+
+## Cards
+
+A card describes one analysis. The essentials:
+
+```yaml
+bkgfiles  :                       # background-only workspace, one per patchset
+    - Region-combined/BkgOnly.json
+patchsets :                       # signal patchsets
+    - Region-combined/patchset.json
+channels  :                       # channel -> role, in WORKSPACE order
+    -   QCR1cut_cuts : 'CR'
+        SR1cut_cuts  : 'SR'
+bkg_yields :                      # published background, one entry per BIN
+    - 73.0
+bkg_unc :                         # its uncertainty, same order
+    - 8.0
+```
+
+Two things to watch:
+
+- `bkg_yields` and `bkg_unc` are indexed **per bin**, not per channel. A channel
+  split into three bins needs three entries.
+- The order is the **workspace's** channel order, which is often not the order
+  the paper's table uses. Reorder when copying published numbers; getting this
+  wrong puts one region's uncertainty on another and silently distorts its scan
+  box.
+
+Control and validation regions are centred on their *observed* count with a
+range of `± obs * spread`, so their `bkg_yields` entries never reach the scan
+limits — they appear only in the printed table and the metadata.
+
+Everything below the `# --- scan limits` marker is the precomputed scan box and
+the settings it belongs to. Edit it only as described above — the two blocks
+have to stay consistent with each other.
+
+### A card always wins
+
+The card is merged **on top of** the analysis document, so a value set in both
+places takes the card's. The sampler warns when a document sets a key the card then overrides.
 
 ---
 
@@ -154,49 +244,6 @@ Steps 3 and 4 go together: a `scan_limits` block that does not agree with its
 context is the one thing the sampler cannot detect.
 
 ---
-
-## Cards
-
-A card describes one analysis. The essentials:
-
-```yaml
-bkgfiles  :                       # background-only workspace, one per patchset
-    - Region-combined/BkgOnly.json
-patchsets :                       # signal patchsets
-    - Region-combined/patchset.json
-channels  :                       # channel -> role, in WORKSPACE order
-    -   QCR1cut_cuts : 'CR'
-        SR1cut_cuts  : 'SR'
-bkg_yields :                      # published background, one entry per BIN
-    - 73.0
-bkg_unc :                         # its uncertainty, same order
-    - 8.0
-```
-
-Two things to watch:
-
-- `bkg_yields` and `bkg_unc` are indexed **per bin**, not per channel. A channel
-  split into three bins needs three entries.
-- The order is the **workspace's** channel order, which is often not the order
-  the paper's table uses. Reorder when copying published numbers; getting this
-  wrong puts one region's uncertainty on another and silently distorts its scan
-  box.
-
-Control and validation regions are centred on their *observed* count with a
-range of `± obs * spread`, so their `bkg_yields` entries never reach the scan
-limits — they appear only in the printed table and the metadata.
-
-Everything below the `# --- scan limits` marker is the precomputed scan box and
-the settings it belongs to. Edit it only as described above — the two blocks
-have to stay consistent with each other.
-
-### A card always wins
-
-The card is merged **on top of** the analysis document, so a value set in both
-places takes the card's. The sampler warns when a document sets a key the card then overrides.
-
----
-
 ## Author
 
 Rafał Maselek

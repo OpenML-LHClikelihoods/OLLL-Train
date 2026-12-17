@@ -1,6 +1,6 @@
 # GENERAL settings
 ---
-analyses : ['1911.12606']
+analyses : ['1911.06660']
 input_folder : '../data/'
 output_folder : '../tables/'
 processes : 1
