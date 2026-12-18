@@ -86,8 +86,7 @@ carry many analyses and you enable them a few at a time.
 
 This `analysis` key is only read for a **multi-document** file like the one
 above. A file with just a single YAML document (no global-settings document
-at all) uses `name` instead - copying just the per-analysis block above into
-its own one-document file, as written, would run nothing.
+at all) uses `name` instead.
 
 Both arguments are optional: `sample.py` reads `parameters.yaml` and logs to
 `logs/` when they are omitted.
@@ -103,8 +102,7 @@ scan/chain): `<analysis>-<dir_index>` (`dir_index` just enumerates existing
 output folders for that analysis, so a second run doesn't overwrite the
 first). With `cluster: True`, a third component is appended,
 `<analysis>-<dir_index>-<task_id>`, `task_id` being `SLURM_ARRAY_TASK_ID` (or
-`0` outside an array job) — this project's own sweep scripts run this way,
-but a local run is simpler with `cluster: False`.
+`0` outside an array job).
 
 All of that run's chains (`scans`) are merged into one result CSV per
 background/patchset pair inside that one directory — an analysis with
@@ -117,7 +115,7 @@ SR1cut_cuts-0,SR2cut_cuts-0,nLL_exp_mu0,nLL_exp_mu1,nLL_obs_mu0,nLL_obs_mu1,nLLA
 +4.62152246,+15.64553721,+98.96541935,+100.07598029,+99.58629306,+101.80678991,+98.96541935,+100.07598020,+99.05921692,+100.09343131
 ```
 
-(the shipped `parameters.yaml` sets `removeCRsVRs: true` for this analysis,
+(the shipped `parameters.yaml` sets `removeCRsVRs: true` for the ATLAS-SUSY-2018-04 analysis,
 so the three control-region bins aren't sampled or written out — only the
 two signal-region columns appear.)
 
@@ -130,7 +128,7 @@ box and the per-column extrema.
 
 ## Merging
 
-One scan produces one chunk. Merge chunks from one or more scans/analyses
+One scan produces one chunk. Merge chunks from one or more scans
 into a single table + metadata:
 
 ```bash
@@ -144,7 +142,7 @@ behind by a killed job), so a scan doesn't need to finish to be usable.
 
 ## Cleaning
 
-Before training a surrogate, filter out points where the optimizer likely
+Before training a surrogate, you might want to filter out points where the optimizer likely
 failed to converge. For example:
 
 ```bash
@@ -162,19 +160,16 @@ plots.
 
 ## The parameters worth knowing
 
-Everything has a default; these are the ones that change what you get.
-
 | parameter | meaning |
 |---|---|
 | `scans`, `points` | Number of chains and points per chain. `processes` runs chains in parallel. |
 | `SR_sigma`, `CR_sigma`, `VR_sigma` | Proposal step size, as a fraction of each bin's range. |
 | `start_method` | `'random'`, `'fine-tune'`, `'edges'` or `'default'`. |
 | `scan_criterion` | Which likelihood the chain accepts on; `'mu1'` picks one of the `nLL_*_mu1` at random per scan. |
-| `sig_rel_unc` | Relative uncertainty on the injected signal. Set it in the **card**, not here — the card wins. |
+| `sig_rel_unc` | Relative uncertainty on the injected signal. For the provided analysis examples, it is specified in the **card**, not here. |
 | `signal_leakage_CR/VR` | Whether signal may appear in control/validation regions; `*_spread` sets how much. |
-| `CR_center`, `VR_center` | `'obs'` or `'exp'`. Only steers a one-time warning about a too-small leakage spread — it doesn't change the computed scan limits, and isn't checked against the card's stored `scan_limits_context`. |
 | `removeCRsVRs` | Drop every CR/VR channel from the fit entirely. Requires `signal_leakage_CR` and `signal_leakage_VR` both off. |
-| `remove_channels` | Drop specific named channels from the fit. No signal-leakage requirement (unlike `removeCRsVRs`). |
+| `remove_channels` | Drop specific named channels from the fit.|
 | `low_lim_samples` | Bisection steps in the lower-limit probe. See below. |
 | `fit_bkg` | `False` (default): use the card's `bkg_yields`/`bkg_unc` directly. `True`: fit them from the workspace instead, using `bkg_unc_samples` samples. |
 | `bkg_unc_samples` | Only read when `fit_bkg: True` (see above) — otherwise it has no effect at all. |
@@ -203,13 +198,8 @@ Two things to watch:
 
 - `bkg_yields` and `bkg_unc` are indexed **per bin**, not per channel. A channel
   split into three bins needs three entries.
-- The order that matters is **this card's own `channels` list**, not the
-  workspace JSON's internal order: `sample.py` matches each bin to the model
-  by name, then reads `bkg_yields`/`bkg_unc` off in the card's order. That
-  order is also often not the order the paper's table uses. Reorder when
-  copying published numbers to match the card's `channels` list; getting this
-  wrong puts one region's uncertainty on another and silently distorts its
-  scan box.
+- The order that matters is **this card's own `channels` list**: `sample.py` matches each bin to the model
+  by name, then reads `bkg_yields`/`bkg_unc` off in the card's order.
 
 `bkgfiles` and `patchsets` are paired up by position, one background file
 per patchset. If `bkgfiles` has a single entry but `patchsets` has several,
@@ -272,9 +262,7 @@ Two settings are reported but do **not** discard the stored limits:
 
 ### Keeping limits for a configuration you use often
 
-The recomputed values are printed as the `Scan limits` table and saved in the
-run's metadata JSON as `lower_limits` / `upper_limits`. To stop paying for them
-every time, copy them into the card:
+When implementing a new analysis, you might want to hardcode the limits of the scan, so that every new scan doesn't have to recompute them:
 
 1. Run once with your settings and let the sampler compute the limits.
 2. Open the run's metadata JSON (named after the result CSV, e.g.

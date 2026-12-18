@@ -14,7 +14,7 @@ The two main pipeline stages:
 Workflow: `sampling/ → tables/ → train/data/ → train/ → train/runs/... → ONNX → train/hep_olll` (the OLLL adapter).
 
 - `data/` — raw workspace tarballs, one per ATLAS analysis (keyed by arXiv ID); input to `sampling/`.
-- `tables/` — `sampling/`'s output: the per-run, per-scan result tables.
+- `tables/` — `sampling/`'s default output directory: the per-run, per-scan result tables.
 - `validation_onnx/` — the OLLL metadata schema template and a validation helper for exported ONNX files.
 - `train/README.md` — full training + ONNX export documentation.
 - `sampling/README.md` — full sampling documentation (cards, scan limits, parameters).
