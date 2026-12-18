@@ -1,11 +1,9 @@
 #
-# Merge many per-scan result files into one final table + metadata.
-# Handles both completed runs (results-<suffix>-<n>.csv/.json) and ones
-# killed mid-scan (table-<suffix>-<n>.csv + a shared metadata.json).
-# x_min/x_max/y_min/y_max, nLL_*_max and lower_limits/upper_limits are
-# recomputed from the merged data rather than trusted/backfilled from a
-# chunk, since an unfinished chunk may lack them and merged chunks may
-# have been sampled over different ranges.
+# author: Rafal Maselek
+# e-mail: rafal.maselek@ijs.si
+# ORCID:  https://orcid.org/0000-0002-5558-8249
+#
+# Merge multiple scan outputs into one.
 #
 import argparse
 import glob

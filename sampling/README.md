@@ -1,10 +1,10 @@
 # Sampling
 
-Generates training data for surrogate models of LHC full statistical models.
+Generates training data for surrogate models of ATLAS full statistical models.
 
 Given an ATLAS `pyhf` workspace, the sampler walks a random-walk Metropolis
 chain over the **per-bin signal yields** and, at every point it visits, records
-the yields together with eight likelihood values. One row of the output is
+the yields together with eight log-likelihood values. One row of the output is
 therefore one (yields → likelihood) example: exactly what a surrogate has to
 learn.
 
@@ -33,7 +33,7 @@ pip install -r requirements.txt
 |---|---|
 | `sample.py` | The main script. Run this to generate data. |
 | `merge.py` | Merge the per-scan result files into one table + metadata. |
-| `correct_csv.py` | Filter a merged table before training (drop likely non-converged points). |
+| `correct_csv.py` | Filter a merged table before training. |
 | `parameters.yaml` | Example input file: global settings plus one document per analysis. |
 | `cards/` | One card per analysis — workspace files, channel roles, published background yields, precomputed scan limits. |
 | `default_params.py` | Every scan parameter with its default value. |
@@ -115,8 +115,7 @@ two signal-region columns appear.)
 
 One column per bin, holding the **total yield** (background + sampled signal),
 followed by the eight likelihood columns: negative log-likelihood at `mu=0` and
-`mu=1`, expected (`exp`, Asimov data) and observed (`obs`), each also in its
-asymptotic form (`nLLA_*`). The JSON beside it records the settings, the scan
+`mu=1`, expected (`nLL_exp`), observed (`nLL_obs`), expected Asimov (`nLLA_exp`), and observed Asimov (`nLLA_obs`). The JSON beside it records the settings, the scan
 box and the per-column extrema.
 
 ---
@@ -138,7 +137,7 @@ behind by a killed job), so a scan doesn't need to finish to be usable.
 ## Cleaning
 
 Before training a surrogate, filter out points where the optimizer likely
-failed to converge:
+failed to converge. For example:
 
 ```bash
 python correct_csv.py tables/<analysis>-merged.csv -o tables/<analysis>-clean.csv \
@@ -165,11 +164,9 @@ Everything has a default; these are the ones that change what you get.
 | `scan_criterion` | Which likelihood the chain accepts on; `'mu1'` picks one of the `nLL_*_mu1` at random per scan. |
 | `sig_rel_unc` | Relative uncertainty on the injected signal. Set it in the **card**, not here — the card wins. |
 | `signal_leakage_CR/VR` | Whether signal may appear in control/validation regions; `*_spread` sets how much. |
-| `removeCRsVRs`, `remove_channels` | Drop channels from the fit entirely. Requires signal leakage off. |
+| `removeCRsVRs`, `remove_channels` | Drop channels from the fit entirely. |
 | `low_lim_samples` | Bisection steps in the lower-limit probe. See below. |
 | `bkg_unc_samples` | Background-uncertainty samples used when building the model. |
-| `cluster` | `True` for a Slurm array job (seeds and output folders keyed by `SLURM_ARRAY_TASK_ID`); `False` for a local run. See "What you get" below. |
-
 
 ---
 
@@ -205,7 +202,7 @@ range of `± obs * spread`, so their `bkg_yields` entries never reach the scan
 limits — they appear only in the printed table and the metadata.
 
 Everything below the `# --- scan limits` marker is the precomputed scan box and
-the settings it belongs to. Edit it only as described above — the two blocks
+the settings it belongs to. Edit it only as described below — the two blocks
 have to stay consistent with each other.
 
 ### A card always wins
@@ -213,7 +210,9 @@ have to stay consistent with each other.
 The card is merged **on top of** the analysis document, so a value set in both
 places takes the card's. The sampler warns when a document sets a key the card then overrides.
 
----
+___
+
+# Advanced settings
 
 ## Scan limits, and why the first run can be slow
 
