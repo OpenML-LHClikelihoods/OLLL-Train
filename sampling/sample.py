@@ -178,7 +178,7 @@ def main(logger, param_file, starting_points_file, starting_points_file_index):
             else:
                 # there is only one analysis, parse it
                 logger.warning('Parameter file seems to contain a single analysis. Loading..')
-                name = yaml_docs[0].get('name')
+                name = yaml_docs[0].get('analysis') or yaml_docs[0].get('name')
                 global_param_dict['analyses'] = [name]
                 param_docs = yaml_docs
         else:
@@ -236,7 +236,7 @@ def main(logger, param_file, starting_points_file, starting_points_file_index):
         param_dict = copy.deepcopy(global_param_dict)
         for k,v in analysis.items():
             param_dict[k] = v
-        name = param_dict['analysis']
+        name = param_dict.get('analysis') or param_dict.get('name')
         if global_param_dict['analyses']=='all' or name in global_param_dict['analyses']:
             ###############################
             # sample the selected analysis

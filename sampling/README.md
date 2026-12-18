@@ -84,9 +84,8 @@ roles and the background yields; anything not set anywhere falls back to
 use `'all'` for every one of them, or list the ones you want, so a file can
 carry many analyses and you enable them a few at a time.
 
-This `analysis` key is only read for a **multi-document** file like the one
-above. A file with just a single YAML document (no global-settings document
-at all) uses `name` instead.
+A file with just a single YAML document (no global-settings document at
+all) accepts either `analysis` or `name` for this key.
 
 Both arguments are optional: `sample.py` reads `parameters.yaml` and logs to
 `logs/` when they are omitted.
