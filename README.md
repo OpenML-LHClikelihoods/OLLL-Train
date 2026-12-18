@@ -3,16 +3,18 @@
 All you need to produce a new ML-likelihood: neural-network surrogates for
 ATLAS SUSY-search negative-log-likelihoods (nLLs).
 
-Everything lives in two directories:
+The two main pipeline stages:
 
-- [`train/`](train/README.md) — the training pipeline. Turn sampled data into a
-  model, then export it to ONNX. Entry point: `python run.py` (Hydra).
 - [`sampling/`](sampling/README.md) — MCMC data generation. Sample
   `(yields → nLL)` training rows from ATLAS `pyhf` workspaces. Entry point:
   `python sample.py parameters.yaml`.
+- [`train/`](train/README.md) — the training pipeline. Turn sampled data into a
+  model, then export it to ONNX. Entry point: `python run.py` (Hydra).
 
-Workflow: `sampling/ → data/ → train/ → train/runs/... → ONNX → train/hep_olll` (the OLLL adapter).
+Workflow: `sampling/ → tables/ → train/data/ → train/ → train/runs/... → ONNX → train/hep_olll` (the OLLL adapter).
 
-- `data/` — raw data tarballs, one per ATLAS analysis (keyed by arXiv ID).
+- `data/` — raw workspace tarballs, one per ATLAS analysis (keyed by arXiv ID); input to `sampling/`.
+- `tables/` — `sampling/`'s output: the per-run, per-scan result tables.
+- `validation_onnx/` — the OLLL metadata schema template and a validation helper for exported ONNX files.
 - `train/README.md` — full training + ONNX export documentation.
 - `sampling/README.md` — full sampling documentation (cards, scan limits, parameters).

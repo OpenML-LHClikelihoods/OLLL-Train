@@ -746,8 +746,10 @@ def generate_starting_points(nsMin, nsMax, central_values, mask, n=1, start_meth
         mask (numpy.ndarray): Boolean per bin; masked-out bins start at 0.
         n (int, optional): Number of starting points. Defaults to 1.
         start_method (str, optional): ``'random'`` (uniform in the box),
-            ``'gauss'`` (narrow normal around zero signal), ``'edges'``
-            (a corner of the box) or ``'default'`` (zero signal).
+            ``'fine-tune'`` (narrow normal around zero signal), ``'edges'``
+            (a random corner of the box) or ``'default'`` (the first three
+            chains start at the box's lower edge, upper edge and zero
+            signal, in that order; any further chains start randomly).
         channels_and_bins (list[tuple], optional): ``(channel, type, n_bins)``
             per channel; needed to name the columns of an external file.
         logger (logging.Logger, optional): Logger; one is created if omitted.

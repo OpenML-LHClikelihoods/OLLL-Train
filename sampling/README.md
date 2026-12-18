@@ -84,6 +84,11 @@ roles and the background yields; anything not set anywhere falls back to
 use `'all'` for every one of them, or list the ones you want, so a file can
 carry many analyses and you enable them a few at a time.
 
+This `analysis` key is only read for a **multi-document** file like the one
+above. A file with just a single YAML document (no global-settings document
+at all) uses `name` instead - copying just the per-analysis block above into
+its own one-document file, as written, would run nothing.
+
 Both arguments are optional: `sample.py` reads `parameters.yaml` and logs to
 `logs/` when they are omitted.
 
@@ -93,16 +98,19 @@ automatically — nothing needs to be unpacked by hand.
 
 ### What you get
 
-Under `output_folder`, one directory per scan: `<analysis>-<dir_index>`
-(`dir_index` just enumerates existing output folders for that analysis, so a
-second run doesn't overwrite the first). With `cluster: True`, a third
-component is appended, `<analysis>-<dir_index>-<task_id>`, `task_id` being
-`SLURM_ARRAY_TASK_ID` (or `0` outside an array job) — this project's own
-sweep scripts run this way, but a local run is simpler with `cluster: False`.
+Under `output_folder`, one directory per **run** of an analysis (not per
+scan/chain): `<analysis>-<dir_index>` (`dir_index` just enumerates existing
+output folders for that analysis, so a second run doesn't overwrite the
+first). With `cluster: True`, a third component is appended,
+`<analysis>-<dir_index>-<task_id>`, `task_id` being `SLURM_ARRAY_TASK_ID` (or
+`0` outside an array job) — this project's own sweep scripts run this way,
+but a local run is simpler with `cluster: False`.
 
-Each such directory holds the result CSV and its metadata JSON, named after
-the background file and patchset used, e.g. `results-BkgOnly-patchset-0.csv`
-and `results-BkgOnly-patchset-0.json`:
+All of that run's chains (`scans`) are merged into one result CSV per
+background/patchset pair inside that one directory — an analysis with
+several patchsets writes several CSVs there, not several directories. Each
+is named after the background file and patchset used, e.g.
+`results-BkgOnly-patchset-0.csv` and `results-BkgOnly-patchset-0.json`:
 
 ```
 SR1cut_cuts-0,SR2cut_cuts-0,nLL_exp_mu0,nLL_exp_mu1,nLL_obs_mu0,nLL_obs_mu1,nLLA_exp_mu0,nLLA_exp_mu1,nLLA_obs_mu0,nLLA_obs_mu1
@@ -126,7 +134,7 @@ One scan produces one chunk. Merge chunks from one or more scans/analyses
 into a single table + metadata:
 
 ```bash
-python merge.py 'tables/<analysis>-*/results-*.csv' -o tables/<analysis>-merged
+python merge.py '../tables/<analysis>-*/results-*.csv' -o ../tables/<analysis>-merged
 ```
 
 Also works directly on unfinished runs (`table-*.csv` + `metadata.json`, left
@@ -140,7 +148,7 @@ Before training a surrogate, filter out points where the optimizer likely
 failed to converge. For example:
 
 ```bash
-python correct_csv.py tables/<analysis>-merged.csv -o tables/<analysis>-clean.csv \
+python correct_csv.py ../tables/<analysis>-merged.csv -o ../tables/<analysis>-clean.csv \
     --z 5 --nll 400 --delta 100
 ```
 
@@ -164,9 +172,12 @@ Everything has a default; these are the ones that change what you get.
 | `scan_criterion` | Which likelihood the chain accepts on; `'mu1'` picks one of the `nLL_*_mu1` at random per scan. |
 | `sig_rel_unc` | Relative uncertainty on the injected signal. Set it in the **card**, not here — the card wins. |
 | `signal_leakage_CR/VR` | Whether signal may appear in control/validation regions; `*_spread` sets how much. |
-| `removeCRsVRs`, `remove_channels` | Drop channels from the fit entirely. |
+| `CR_center`, `VR_center` | `'obs'` or `'exp'`. Only steers a one-time warning about a too-small leakage spread — it doesn't change the computed scan limits, and isn't checked against the card's stored `scan_limits_context`. |
+| `removeCRsVRs` | Drop every CR/VR channel from the fit entirely. Requires `signal_leakage_CR` and `signal_leakage_VR` both off. |
+| `remove_channels` | Drop specific named channels from the fit. No signal-leakage requirement (unlike `removeCRsVRs`). |
 | `low_lim_samples` | Bisection steps in the lower-limit probe. See below. |
-| `bkg_unc_samples` | Background-uncertainty samples used when building the model. |
+| `fit_bkg` | `False` (default): use the card's `bkg_yields`/`bkg_unc` directly. `True`: fit them from the workspace instead, using `bkg_unc_samples` samples. |
+| `bkg_unc_samples` | Only read when `fit_bkg: True` (see above) — otherwise it has no effect at all. |
 
 ---
 
@@ -179,7 +190,7 @@ bkgfiles  :                       # background-only workspace, one per patchset
     - Region-combined/BkgOnly.json
 patchsets :                       # signal patchsets
     - Region-combined/patchset.json
-channels  :                       # channel -> role, in WORKSPACE order
+channels  :                       # channel -> role, in the order below
     -   QCR1cut_cuts : 'CR'
         SR1cut_cuts  : 'SR'
 bkg_yields :                      # published background, one entry per BIN
@@ -192,10 +203,20 @@ Two things to watch:
 
 - `bkg_yields` and `bkg_unc` are indexed **per bin**, not per channel. A channel
   split into three bins needs three entries.
-- The order is the **workspace's** channel order, which is often not the order
-  the paper's table uses. Reorder when copying published numbers; getting this
-  wrong puts one region's uncertainty on another and silently distorts its scan
-  box.
+- The order that matters is **this card's own `channels` list**, not the
+  workspace JSON's internal order: `sample.py` matches each bin to the model
+  by name, then reads `bkg_yields`/`bkg_unc` off in the card's order. That
+  order is also often not the order the paper's table uses. Reorder when
+  copying published numbers to match the card's `channels` list; getting this
+  wrong puts one region's uncertainty on another and silently distorts its
+  scan box.
+
+`bkgfiles` and `patchsets` are paired up by position, one background file
+per patchset. If `bkgfiles` has a single entry but `patchsets` has several,
+that one background file is reused for all of them (e.g. `1908.08215.yaml`:
+one `bkgonly.json` shared by three patchsets). A `patchsets` entry can also
+be written `[file.json, True/False]` instead of a bare filename, to enable
+or skip that patchset without deleting the line.
 
 Control and validation regions are centred on their *observed* count with a
 range of `± obs * spread`, so their `bkg_yields` entries never reach the scan

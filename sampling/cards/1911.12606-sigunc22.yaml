@@ -1,12 +1,3 @@
-#
-# ATLAS-SUSY-2018-16 / arXiv:1911.12606, with a 22% relative signal uncertainty.
-# Identical to 1911.12606.yaml except for sig_rel_unc.
-#
-# bkg_yields / bkg_unc for the signal regions are the published CR+SR fit
-# results, arXiv:1911.12606v2 tables 11, 12 and 14, indexed per BIN in the
-# 'channels' order below. Control regions are not published per bin; those
-# entries are never read.
-#
 sig_rel_unc : 0.22   # 22% relative uncertainty on the injected signal
 
 bkgfiles :

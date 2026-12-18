@@ -1,11 +1,3 @@
-#
-# ATLAS-SUSY-2018-32 / arXiv:1908.08215
-# Sleptons and electroweakinos -> 2 leptons + MET, 139/fb
-#
-# bkg_yields / bkg_unc are the published post-fit background-only fit results,
-# HEPData ins1750597 tables t2 (control regions) and t37-t40 (binned signal
-# regions), indexed per BIN in the 'channels' order below.
-#
 bkgfiles :
     - bkgonly.json
 

@@ -1,12 +1,3 @@
-#
-# ATLAS-SUSY-2018-23 / arXiv:1911.06660
-# Compressed electroweakinos -> soft leptons + MET, 139/fb
-#
-# bkg_yields / bkg_unc are the published CR+SR fit results, HEPData
-# ins1765529 t18, indexed per BIN in the 'channels' order below - which is
-# the WORKSPACE order (QCR1, QCR2, SR1, SR2, WCR). The published table
-# lists the regions as QCR1, QCR2, WCR, SR1, SR2, so reorder when copying.
-#
 bkgfiles : 
     - Region-combined/BkgOnly.json
 patchsets :

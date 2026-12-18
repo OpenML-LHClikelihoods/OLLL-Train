@@ -1,11 +1,3 @@
-#
-# ATLAS-SUSY-2019-02 / arXiv:2106.01676
-# Higgsinos -> 2 leptons + MET (on- and off-shell WZ), 139/fb
-#
-# bkg_yields / bkg_unc are the published post-fit yields, HEPData ins1866951
-# figure 8 (control and validation regions) and tables 14/15 (signal regions),
-# indexed per BIN in the 'channels' order below.
-#
 bkgfiles :
     - bkg_offshell.json
     - bkg_offshell.json

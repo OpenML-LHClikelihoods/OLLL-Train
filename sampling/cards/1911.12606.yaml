@@ -1,16 +1,3 @@
-#
-# ATLAS-SUSY-2018-16 / arXiv:1911.12606
-# Compressed sleptons and electroweakinos -> 2 soft leptons + MET, 139/fb
-#
-# bkg_yields / bkg_unc for the signal regions are the published CR+SR fit
-# results, arXiv:1911.12606v2 tables 11, 12 and 14, indexed per BIN in the
-# 'channels' order below. Control regions are not published per bin; those
-# entries are never read, because a CR bin is centred on its OBSERVED yield
-# with range +/- obs * signal_leakage_CR_spread.
-#
-# sig_rel_unc is 0 here. See 1911.12606-sigunc20.yaml for the 20% variant -
-# the scan limits are identical, but the scan itself is not.
-#
 sig_rel_unc : 0.0   # no signal uncertainty
 
 bkgfiles :
