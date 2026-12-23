@@ -10,10 +10,11 @@ with all pre/post-processing carried as metadata, so a consumer only needs the
 
 ## Install
 
+Use Python 3.11. Run these commands from `train/` with the OLLL humberto checkout at `../../OLLL`. The requirements install it in editable mode.
+
 ```bash
 python -m venv venv && source venv/bin/activate
-pip install torch hydra-core omegaconf mup torch_geometric \
-            onnx onnxruntime numpy scipy scikit-learn matplotlib
+pip install -r requirements.txt
 ```
 
 `IntrinsicDimDeep/` (intrinsic-dimension diagnostics used when
@@ -24,12 +25,17 @@ pip install torch hydra-core omegaconf mup torch_geometric \
 Training is driven by [Hydra](https://hydra.cc). The entry point is `run.py`; the
 default config tree is under `config/` (`config_name="nLLs"`).
 
+The [sampling pipeline](../sampling/README.md) generates the training data as CSV.
+From `train/`, run `python data/conv_csv_npy.py path/to/table.csv --out-dir data`
+with the path to your sampled CSV. In the examples below, replace `<train-data>`
+with the resulting filename without the `.npy` extension.
+
 ```bash
 # train the μP MLP on one dataset
-python run.py model=mup_mlp data.dataset=[1908.08215-400k-fluct20_] training.lr=2e-4
+python run.py model=mup_mlp 'data.dataset=[<train-data>]' training.lr=2e-4
 
 # override any config field from the CLI
-python run.py model=mup_mlp training.loss=HETEROSC training.iterations=100000
+python run.py model=mup_mlp 'data.dataset=[<train-data>]' training.loss=HETEROSC training.iterations=100000
 ```
 
 A run executes `init_physics → init_data → init_model → train → evaluate → plot`
@@ -47,7 +53,7 @@ standardization.
 
 ```bash
 # export a trained run to ONNX with OLLL v0.1 metadata
-python export_onnx_from_run.py runs/<exp>/<run> --generation data/<dataset>.json \
+python export_onnx_from_run.py runs/<exp>/<run> --generation data/<train-data>.json \
     [--label EWKinos] [--filtering "how the training data was cut"] [--out model.onnx]
 ```
 
@@ -57,11 +63,11 @@ in `data/`. It provides the statistical model (background-only file, channels,
 yields, removed channels), the maximum likelihoods `nLL_*_max` and the sampling
 settings; everything else comes from the run and its training data. The file is
 only written if, decoded from its own metadata, it reproduces held-out training
-rows, passes the OLLL v0.1 validator (`tools/olll_validate.py`) and loads in
+rows, passes the OLLL v0.1 validator (`hep_olll.olllValidator`) and loads in
 `hep_olll`. A new ATLAS analysis needs one entry (arXiv, INSPIRE, HEPData DOI) in
 `ANALYSES` in `olll_metadata.py`.
 
-Inference is done through `hep_olll.NNAdapter`, which reapplies the
+Inference is done through `hep_olll.nnAdapter.NNAdapter`, which reapplies the
 metadata-stored preprocessing, runs onnxruntime, and reconstructs the absolute nLL
 as `nll(μ=1) = nLL_mu0 + delta`:
 
@@ -71,9 +77,10 @@ adapter = NNAdapter("SUSY-2018-04.onnx")
 adapter.predict({"SR1cut_cuts-0": 3.0, "SR2cut_cuts-0": 1.5})   # signal yields
 ```
 
-`hep_olll/` is a copy of the adapter maintained in the OLLL repository
-(https://github.com/OpenML-LHClikelihoods/OLLL, commit `267770c2`); update it from
-there rather than editing it here. Its metadata validator needs `jsonschema`.
+The exporter and the shared validator check the graph against `training.loss`.
+MSE produces four nLL differences. HETEROSC produces the same four differences
+followed by four uncertainty estimates. The adapter returns `sigma_*` keys only
+for models with uncertainties. Both formats use four targets for normalization.
 
 ## Layout
 
@@ -85,6 +92,5 @@ there rather than editing it here. Its metadata validator needs `jsonschema`.
 | `models/` | model implementations (μP MLP is the maintained one) |
 | `wrappers.py`, `preprocessing.py`, `losses.py`, `dataset.py` | model wrapper, preprocessing, losses, dataset |
 | `config/` | Hydra configs |
-| `hep_olll/` | inference adapter (copy of the OLLL repository's) |
 | `export_*.py`, `update_metadata.py`, `olll_metadata.py` | ONNX export + metadata |
 | `IntrinsicDimDeep/` | intrinsic-dimension diagnostics |

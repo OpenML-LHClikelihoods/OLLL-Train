@@ -52,9 +52,8 @@ of bkg_yields, and only its patchset is recorded.
 The file is only written if it checks out: decoded from its own metadata it
 must reproduce held-out rows of the training data (median relative error on
 nLL(mu=1) below 1%), the architecture it states must be the one in the graph,
-S. Kraml's validator (tools/olll_validate.py) must report no errors, and the
-OLLL adapter (hep_olll) must load it. Otherwise it stops and says why. With
-jsonschema installed, hep_olll's own metadata validator runs too.
+S. Kraml's validator (hep_olll.olllValidator) must report no errors, and the
+OLLL adapter (hep_olll) must load it. Otherwise it stops and says why.
 """
 
 import argparse
@@ -264,9 +263,7 @@ def main():
         export_graph(exp, n_features, device, tmp_onnx)
         model = onnx.load(tmp_onnx)
     n_in, width, depth, n_out = graph_architecture(model)
-    net = cfgd["model"]["net"]
-    assert (n_in, width, depth, n_out) == (n_features, net["hidden_channels"], net["hidden_layers"], 8), \
-        f"graph {(n_in, width, depth, n_out)} vs run_config {net}"
+    om.check_architecture((n_in, width, depth, n_out), cfgd, n_features)
 
     std = {
         "nLLs_mean": [m.tolist() for m in exp.prepd_mean],
@@ -313,25 +310,19 @@ def main():
         if np.max(err) >= CLOSURE_TOL:
             sys.exit("\n".join(log) + f"\nthe file does not reproduce its training data (tolerance {CLOSURE_TOL})")
 
-        import olll_validate
+        from hep_olll import olllValidator
         from pathlib import Path
-        report = olll_validate.Report(cand)
-        data, m2 = olll_validate.load_input(Path(cand), report)
-        olll_validate.validate(data, report, model=m2)
+        report = olllValidator.Report(cand)
+        data, m2 = olllValidator.load_input(Path(cand), report)
+        olllValidator.validate(data, report, model=m2)
         res = report.as_dict()
-        log.append(f"olll_validate: {res['status']} ({res['errors']} errors, {res['warnings']} warnings)")
+        log.append(f"olllValidator: {res['status']} ({res['errors']} errors, {res['warnings']} warnings)")
         log.extend(f"  [{i['severity']}] {i['code']}: {i['message']}" for i in res["issues"])
         if res["errors"]:
             sys.exit("\n".join(log))
 
         from hep_olll.nnAdapter import NNAdapter
-        try:
-            import jsonschema  # noqa: F401  (the adapter's own validator needs it)
-            check_meta = True
-        except ImportError:
-            check_meta = False
-            log.append("hep_olll metadata validator skipped: jsonschema not installed")
-        adapter = NNAdapter(cand, validate_metadata=check_meta)
+        adapter = NNAdapter(cand, validate_metadata=False)  # validated above
         adapter.predict({s: 0.0 for s in adapter.srOrder})
         log.append(f"hep_olll: loads and predicts ({len(adapter.srOrder)} inputs)")
 

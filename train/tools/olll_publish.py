@@ -26,7 +26,7 @@ Nothing is taken on trust from the input file's metadata:
   5. Metadata is rebuilt by olll_metadata.build_metadata; the graph must come
      out byte-identical.
   6. The written file is decoded again from its own metadata alone and must
-     pass the same closure test, then S. Kraml's validator (tools/olll_validate.py)
+     pass the same closure test, then S. Kraml's validator (hep_olll.olllValidator)
      with no errors.
 """
 
@@ -46,7 +46,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import olll_metadata as om  # noqa: E402
-from olll_transforms import preprocess_features, undo_preprocess_nLLs  # noqa: E402
+from hep_olll.nnPreprocessing import preprocess_features, postprocess_nLLs  # noqa: E402
 
 # closure tolerance: median relative error on nLL(mu=1) over held-out rows
 CLOSURE_TOL = 1e-2
@@ -73,7 +73,7 @@ def predict_nll1(sess, cfg, std, mu0, X):
                                    mean=np.asarray(std["features_mean"][0]),
                                    std=np.asarray(std["features_std"][0]))
     out = sess.run(None, {"features": Xp.astype(np.float32)})[0]
-    deltas = np.array([undo_preprocess_nLLs(o[:4].astype(np.float64),
+    deltas = np.array([postprocess_nLLs(o[:4].astype(np.float64),
                                             mean=np.asarray(std["nLLs_mean"][0]),
                                             std=np.asarray(std["nLLs_std"][0]),
                                             trafos=d["nLL_trafos"]) for o in out])
@@ -300,9 +300,7 @@ def main():
     # -- the architecture described must be the one in the graph
     n_in, width, depth, n_out = graph_architecture(model)
     net = cfg["model"]["net"]
-    assert (n_in, width, depth, n_out) == (net["n_features"], net["hidden_channels"],
-                                          net["hidden_layers"], 8), \
-        f"graph {(n_in, width, depth, n_out)} vs run_config {net}"
+    om.check_architecture((n_in, width, depth, n_out), cfg, net["n_features"])
     assert stats["n_features"] == n_in, (stats["n_features"], n_in)
     assert stats["dataset"] in cfg["data"]["dataset"], (stats["dataset"], cfg["data"]["dataset"])
 
@@ -364,12 +362,12 @@ def main():
     assert np.max(err) < CLOSURE_TOL, f"written file fails closure: {err}"
     log.append(f"written file closure: median rel err nLL(mu=1) {np.round(err, 6).tolist()}")
 
-    import olll_validate
-    report = olll_validate.Report(args.out)
-    data, m2 = olll_validate.load_input(__import__("pathlib").Path(args.out), report)
-    olll_validate.validate(data, report, model=m2)
+    from hep_olll import olllValidator
+    report = olllValidator.Report(args.out)
+    data, m2 = olllValidator.load_input(__import__("pathlib").Path(args.out), report)
+    olllValidator.validate(data, report, model=m2)
     res = report.as_dict()
-    log.append(f"olll_validate: {res['status']} ({res['errors']} errors, {res['warnings']} warnings)")
+    log.append(f"olllValidator: {res['status']} ({res['errors']} errors, {res['warnings']} warnings)")
     for issue in res["issues"]:
         log.append(f"  [{issue['severity']}] {issue['code']}: {issue['message']}")
 

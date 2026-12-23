@@ -35,13 +35,9 @@ matplotlib==3.11.2
 # experiment tracking (mlflow_util.py)
 mlflow==3.16.1
 
-# ONNX - onnx is used directly in base_experiment.py; onnxruntime/autograd are
-# only needed for the export/inference tooling (nnAdapter.py,
-# export_onnx_from_run.py, preprocessing_nnAdapter.py, update_metadata.py),
-# not for training itself, but kept here for the full train/ toolkit
+# ONNX export and CPU inference
 onnx==1.23.1
 onnxruntime==1.30.0
-autograd==1.9.1
 
 # optimizer / EMA utilities (base_experiment.py)
 mup==1.0.0
@@ -62,3 +58,6 @@ tqdm==4.70.1
 
 # update_metadata.py
 pyyaml==6.0.3
+
+# Shared adapter, validator and templates from the sibling OLLL checkout
+-e ../../OLLL

@@ -1,0 +1,61 @@
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Welcome to NLL sampler by Rafal Maselek (https://orcid.org/0000-0002-5558-8249)
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Using log directory: logs
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Process spawned.
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Loading the parameter file: parameters.yaml
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Param file loaded. 1 analyses to be sampled.
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Created parent directory for likelihood tables.
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Working on analysis 1911.06660.
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Unpacking 1911.06660.tar.gz
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Using random seed value: 1797818347
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Created directory for likelihood tables.
+2026-12-20 19:59:07 [MainThread  ] [INFO    ] Analysing BkgOnly.json and patchset.json files [1/1].
+2026-12-20 19:59:08 [MainThread  ] [INFO    ] 57 patches in the analysis.
+2026-12-20 19:59:08 [MainThread  ] [INFO    ] 5 channels found with 2 signal regions: 
+			SR1cut_cuts
+			SR2cut_cuts
+2026-12-20 19:59:08 [MainThread  ] [INFO    ] Getting the background yields.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Loading background yields and uncertainties from the file.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Successfully mapped 5 background yields and uncertainties
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Geting the observed number of events.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Yields:
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] 
++----------------+-------+--------+------+------+
+| BIN            |   SR  |    BKG | ∆BKG |  OBS |
++----------------+-------+--------+------+------+
+| QCR1cut_cuts-0 | False |   73.0 |  8.0 |   72 |
+| QCR2cut_cuts-0 | False |   27.0 |  5.0 |   27 |
+| SR1cut_cuts-0  |  True |    7.3 |  2.9 |   10 |
+| SR2cut_cuts-0  |  True |    8.6 |  2.0 |    7 |
+| WCRcut_cuts-0  | False | 1099.0 | 33.0 | 1099 |
++----------------+-------+--------+------+------+
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Setting initial scan limits on S.
+2026-12-20 19:59:10 [MainThread  ] [WARNING ] Removing channel: QCR1cut_cuts
+2026-12-20 19:59:10 [MainThread  ] [WARNING ] Removing channel: QCR2cut_cuts
+2026-12-20 19:59:10 [MainThread  ] [WARNING ] Removing channel: WCRcut_cuts
+2026-12-20 19:59:10 [MainThread  ] [WARNING ] Using the card's limits although this run removes 3 channels. The lower-limit search always uses the full model, so recomputing them here would give the same numbers; the scan itself does drop the channels.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Scan limits mode: LOADED from the parameter card (5 bins, computed for sig_rel_unc=0.0, CR/VR spread 0.1/0.1). Skipping the lower-limit probe.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Pinning 3 of 5 loaded bins (CR/VR leakage disabled for this run).
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Scan limits:
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] 
++----------------+--------+--------+
+| BIN            |    MIN |    MAX |
++----------------+--------+--------+
+| QCR1cut_cuts-0 |   72.0 |   72.0 |
+| QCR2cut_cuts-0 |   27.0 |   27.0 |
+| SR1cut_cuts-0  |    2.9 |   24.5 |
+| SR2cut_cuts-0  |    2.0 |   17.0 |
+| WCRcut_cuts-0  | 1099.0 | 1099.0 |
++----------------+--------+--------+
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Mu bounds estimated: (-1.303050046232565, 10.0)
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Generating initial points.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Saving metadata.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Preparing the scan.
+2026-12-20 19:59:10 [MainThread  ] [INFO    ] Running 1 scans, 50 points each, with 1 processes ...
+2026-12-20 19:59:17 [MainThread  ] [INFO    ] Calculating maximum likelihood.
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] Merging the results.
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] Merging results of 1 scans.
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] 50 rows written, none carried a NaN placeholder.
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] Results saved to ../tables/1911.06660-0/results-BkgOnly-patchset-0.csv
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] Updating the metadata.
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] Finished scan for 1911.06660. It took 0 hours 2 minutes 44 seconds in total, on average 3.28 seconds per point.
+2026-12-20 20:01:52 [MainThread  ] [INFO    ] [END] Program finished! Total time of execution 0:02:44.609878

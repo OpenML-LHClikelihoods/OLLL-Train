@@ -6,7 +6,7 @@ Every exporter (export_onnx_from_run.py, export_combined_onnx.py) and the
 republisher (tools/olll_publish.py) build their metadata through
 `build_metadata` and write it through `write_metadata`, so key names, key
 order, value formats and the author line cannot drift between them. The schema
-is S. Kraml's OLLL v0.1 (template + validator vendored in tools/).
+is S. Kraml's OLLL v0.1 (templates and validator from hep_olll).
 
 What goes in, and where each value comes from:
   - model identity/parameters/run_config  <- the run that produced the weights
@@ -28,7 +28,8 @@ import json
 import re
 from collections import OrderedDict
 
-SCHEMA_VERSION = "0.1"
+from hep_olll.olllValidator import VERSION as SCHEMA_VERSION, graph_outputs
+
 MODEL_AUTHOR = "Joaquin Iturriza Ramirez"
 MODEL_TYPE = "Regressor"
 MODEL_LICENSE = "CC BY 4.0"
@@ -108,11 +109,19 @@ def normalize_generation(raw):
 SQRT_S_TEV = 13.0
 LUMINOSITY_IFB = 139.0
 
+def check_architecture(actual, cfg, n_features):
+    net = cfg["model"]["net"]
+    loss = cfg["training"].get("loss")
+    expected = (n_features, net["hidden_channels"], net["hidden_layers"], graph_outputs(loss))
+    if actual != expected:
+        raise ValueError(f"Graph (inputs, width, depth, outputs) {actual}, expected {expected} for loss={loss}")
+
+
 PREPROCESSING_NOTE = (
     "Inputs: total yields (background + signal) of the active bins, in the order "
-    "of obs_yields after dropping remove_channels. Outputs: one tensor [batch, 8] "
+    "of obs_yields after dropping remove_channels. Outputs: one tensor [batch, {outputs}] "
     "= preprocessed deltas nLL(mu=1)-nLL(mu=0) for [nLL_exp, nLL_obs, nLLA_exp, "
-    "nLLA_obs], then their uncertainties in the same order. Operations: "
+    "nLLA_obs]{uncertainties}. Operations: "
     "log_w_negatives(x) = sign(x)*log(1+|x|); log(x) = ln(x); "
     "asinh(x) = arcsinh(x/asinh_scale); standardization(x) = (x-mean)/std with "
     "the per-column mean/std in 'standardization'. Undo the nLL pipeline in "
@@ -161,7 +170,7 @@ def model_parameters(cfg):
         ("hidden_layers", [width] * depth),
         ("activation", str(net.get("activation", "gelu")).upper()),
         ("out_shape", 4),
-        ("graph_outputs", 8),
+        ("graph_outputs", graph_outputs(tr.get("loss"))),
         ("loss", tr.get("loss")),
         ("optimizer", tr.get("optimizer")),
         ("learning_rate", tr.get("lr")),
@@ -270,7 +279,8 @@ def build_metadata(*, analysis_id, model_name, run_config, standardization, refe
     meta["model_name"] = model_name
     meta["model_author"] = MODEL_AUTHOR
     meta["model_license"] = MODEL_LICENSE
-    meta["model_parameters"] = _dumps(model_parameters(cfg))
+    params = model_parameters(cfg)
+    meta["model_parameters"] = _dumps(params)
     if training_date:
         meta["training_date"] = training_date
     if training_duration:
@@ -300,7 +310,10 @@ def build_metadata(*, analysis_id, model_name, run_config, standardization, refe
     meta["preprocessing"] = _dumps(OrderedDict([
         ("features_pipeline", features_pipeline(data_cfg)),
         ("nLLs_pipeline", nlls_pipeline(data_cfg)),
-        ("note", PREPROCESSING_NOTE),
+        ("note", PREPROCESSING_NOTE.format(
+            outputs=params["graph_outputs"],
+            uncertainties=", then their uncertainties in the same order" if params["graph_outputs"] == 8 else "",
+        )),
     ]))
     meta["standardization"] = _dumps(std)
     for key, val in zip(MU0_KEYS, mu0):

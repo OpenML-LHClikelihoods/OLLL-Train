@@ -16,6 +16,10 @@ pandas==2.3.3
 pyyaml==6.0.2
 matplotlib==3.10.6  # used by correct_csv.py's diagnostic plots
 
+# ONNX model loading and CPU inference (compatible with TensorFlow 2.18)
+onnx==1.18.0
+onnxruntime==1.30.0
+
 # statistical models: pyhf with the tensorflow and jax backends, used through spey
 pyhf==0.7.6
 spey==0.2.7
@@ -33,3 +37,6 @@ tqdm==4.67.1
 tqdm-loggable==0.2
 prettytable==3.16.0
 colorama==0.4.6
+
+# Shared adapter, validator and templates from the sibling OLLL checkout
+-e ../../OLLL

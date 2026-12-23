@@ -1,0 +1,222 @@
+{
+    "analyses": [
+        "1911.06660"
+    ],
+    "bkg_unc": [
+        [
+            "QCR1cut_cuts-0",
+            8.0
+        ],
+        [
+            "QCR2cut_cuts-0",
+            5.0
+        ],
+        [
+            "SR1cut_cuts-0",
+            2.9
+        ],
+        [
+            "SR2cut_cuts-0",
+            2.0
+        ],
+        [
+            "WCRcut_cuts-0",
+            33.0
+        ]
+    ],
+    "bkg_unc_samples": 10,
+    "bkg_yields": [
+        [
+            "QCR1cut_cuts-0",
+            73.0
+        ],
+        [
+            "QCR2cut_cuts-0",
+            27.0
+        ],
+        [
+            "SR1cut_cuts-0",
+            7.3
+        ],
+        [
+            "SR2cut_cuts-0",
+            8.6
+        ],
+        [
+            "WCRcut_cuts-0",
+            1099.0
+        ]
+    ],
+    "buffer_size": 100,
+    "cluster": false,
+    "CR_center": "obs",
+    "CR_sigma": 0.02,
+    "fit_bkg": false,
+    "input_folder": "../data/",
+    "keep_files": false,
+    "low_lim_samples": 8,
+    "output_folder": "../tables/",
+    "points": 50,
+    "processes": 1,
+    "remove_channels": [
+        "QCR1cut_cuts",
+        "QCR2cut_cuts",
+        "WCRcut_cuts"
+    ],
+    "removeCRsVRs": true,
+    "scan_criterion": "mu1",
+    "scan_limits": [
+        [
+            [
+                64.8001,
+                79.2
+            ],
+            [
+                24.3001,
+                29.7
+            ],
+            [
+                2.9001,
+                24.5
+            ],
+            [
+                2.0001,
+                17
+            ],
+            [
+                989.1001,
+                1208.9
+            ]
+        ]
+    ],
+    "scan_limits_context": {
+        "sig_rel_unc": 0.0,
+        "signal_leakage_CR_spread": 0.1,
+        "signal_leakage_VR_spread": 0.1,
+        "CR_center": "obs",
+        "VR_center": "obs",
+        "low_lim_samples": 8,
+        "removeCRsVRs": false,
+        "remove_channels": []
+    },
+    "scans": 1,
+    "sig_rel_unc": 0.0,
+    "signal_leakage_CR": false,
+    "signal_leakage_CR_sign": "both",
+    "signal_leakage_CR_spread": 0.1,
+    "signal_leakage_VR": false,
+    "signal_leakage_VR_sign": "both",
+    "signal_leakage_VR_spread": 0.1,
+    "spey_verbose_lvl": 0,
+    "SR_sigma": 0.05,
+    "start_method": "random",
+    "VR_center": "obs",
+    "VR_sigma": 0.02,
+    "merged": false,
+    "analysis": "1911.06660",
+    "bkgfiles": [
+        "Region-combined/BkgOnly.json"
+    ],
+    "patchsets": [
+        "Region-combined/patchset.json"
+    ],
+    "channels": [
+        {
+            "QCR1cut_cuts": "CR",
+            "QCR2cut_cuts": "CR",
+            "SR1cut_cuts": "SR",
+            "SR2cut_cuts": "SR",
+            "WCRcut_cuts": "CR"
+        }
+    ],
+    "seed": 1797818347,
+    "scan_limits_source": "parameter card",
+    "analysis_altname": "ATLAS-SUSY-2018-04",
+    "obs_yields": [
+        [
+            "QCR1cut_cuts-0",
+            72
+        ],
+        [
+            "QCR2cut_cuts-0",
+            27
+        ],
+        [
+            "SR1cut_cuts-0",
+            10
+        ],
+        [
+            "SR2cut_cuts-0",
+            7
+        ],
+        [
+            "WCRcut_cuts-0",
+            1099
+        ]
+    ],
+    "lower_limits": [
+        71.9999999999,
+        26.9999999999,
+        2.9001,
+        2.0000999999999998,
+        1098.9999999999
+    ],
+    "upper_limits": [
+        72.0000000001,
+        27.0000000001,
+        24.5,
+        17.0,
+        1099.0000000001
+    ],
+    "initial_lower_limits": [
+        71.9999999999,
+        26.9999999999,
+        2.9001,
+        2.0000999999999998,
+        1098.9999999999
+    ],
+    "x_min": [
+        4.03996819,
+        2.10571388
+    ],
+    "y_min": [
+        98.96541935,
+        98.96541936,
+        99.58629306,
+        99.01955661,
+        98.96541935,
+        98.96541936,
+        99.05921692,
+        99.0592168
+    ],
+    "x_max": [
+        11.44242896,
+        6.15451051
+    ],
+    "y_max": [
+        98.96541935,
+        99.78891681,
+        99.58629306,
+        99.44361862,
+        98.96541935,
+        99.7889169,
+        99.05921692,
+        99.57259993
+    ],
+    "nLL_exp_max": [
+        0.6113457131355431,
+        98.96541943371984
+    ],
+    "nLL_obs_max": [
+        10.0,
+        99.20927810146333
+    ],
+    "nLLA_exp_max": [
+        0.0,
+        98.96541935457702
+    ],
+    "nLLA_obs_max": [
+        1.0750330374877095,
+        99.05921680297229
+    ]
+}
