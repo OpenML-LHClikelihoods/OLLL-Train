@@ -15,7 +15,6 @@ Workflow: `sampling/ → tables/ → train/data/ → train/ → train/runs/... �
 
 - `data/` — raw workspace tarballs, one per ATLAS analysis (keyed by arXiv ID); input to `sampling/`.
 - `tables/` — `sampling/`'s default output directory: the per-run, per-scan result tables.
-- `validation_onnx/` — the OLLL metadata schema template and a validation helper for exported ONNX files.
 - `train/README.md` — full training + ONNX export documentation.
 - `sampling/README.md` — full sampling documentation (cards, scan limits, parameters).
 
@@ -28,3 +27,15 @@ directory in its respective environment. Both install OLLL in editable mode.
 Validate a model with `python -m hep_olll.olllValidator model.onnx`.
 The JSON and YAML templates live in OLLL/hep_olll and are available through
 `importlib.resources.files("hep_olll")`.
+
+## Shared regression tests
+
+With the OLLL editable installation active, run the suite from either
+repository. It uses synthetic ONNX graphs and requires no training data.
+
+```bash
+python -m unittest discover -s hep_olll.tests -v
+```
+
+The tests live in `OLLL/hep_olll/tests/`. To run only the metadata checks,
+use `python -m unittest hep_olll.tests.test_metadata -v`.
