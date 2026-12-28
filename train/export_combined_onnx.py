@@ -235,13 +235,15 @@ def main(run_dir_a, indices_a, run_dir_b, indices_b, rafal_onnx_path, out_onnx, 
     # gets it twice (inherited + ours) and consumers disagree depending on first-
     # vs last-match.
     from update_metadata import REFERENCE_KEYS_TO_DROP, MODEL_OWNED_KEYS
-    from olll_metadata import MODEL_AUTHOR
+    from olll_metadata import MODEL_AUTHOR, encode_sig_rel_unc
 
+    signal = rafal_metadata.get("sig_rel_unc", rafal_metadata.get("rafal::sig_rel_unc"))
+    new_onnx.metadata_props.add(key="sig_rel_unc", value=encode_sig_rel_unc(signal))
     for k, v in rafal_metadata.items():
         clean_key = k[len("rafal::"):] if k.startswith("rafal::") else k
         if clean_key in REFERENCE_KEYS_TO_DROP or clean_key in MODEL_OWNED_KEYS:
             continue
-        if clean_key in ("run_config_a", "run_config_b"):
+        if clean_key in ("run_config_a", "run_config_b", "sig_rel_unc"):
             continue
         p = new_onnx.metadata_props.add()
         p.key = clean_key

@@ -25,6 +25,7 @@ process count, verbosity), which says nothing about the data.
 """
 
 import json
+import math
 import re
 from collections import OrderedDict
 
@@ -79,12 +80,21 @@ GENERATION_KEYS = [
     "signal_leakage_VR", "signal_leakage_VR_spread", "signal_leakage_VR_sign",
     "lower_limits", "upper_limits", "initial_lower_limits",
     "folder_name", "filtering_applied",
-    # relative signal uncertainty the generator put on the signal sample (a
-    # normsys of this size): it is part of the likelihood the network learned.
-    # null = none recorded (the scans before it existed had none).
+    # Positive relative signal uncertainty, or JSON null when absent or zero.
     "sig_rel_unc",
 ]
 LEGACY_SPELLINGS = {"start method": "start_method", "scan": "scans"}
+
+
+def encode_sig_rel_unc(value=None):
+    """Encode a sampling value or an inherited ONNX string as JSON metadata."""
+    if isinstance(value, str):
+        value = json.loads(value)
+    if value is None:
+        return "null"
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ValueError(f"Invalid sig_rel_unc: {value!r}")
+    return json.dumps(value) if value > 0 else "null"
 
 
 def normalize_generation(raw):
@@ -332,7 +342,7 @@ def build_metadata(*, analysis_id, model_name, run_config, standardization, refe
             pairs = [p for p in value if isinstance(p, list) and len(p) == 2]
             names = [pairs[idx][0]] if pairs else [p for p in value if isinstance(p, str)]
             value = [src.get("archive_dir", "") + n for n in names]
-        meta[key] = _dumps(value)
+        meta[key] = encode_sig_rel_unc(value) if key == "sig_rel_unc" else _dumps(value)
     return meta
 
 

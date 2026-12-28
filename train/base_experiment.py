@@ -1141,6 +1141,14 @@ class BaseExperiment:
         meta.key = "cfg"
         meta.value = cfg_json
 
+        from olll_metadata import encode_sig_rel_unc
+        dataset = self.cfg.data.dataset[0]
+        record = os.path.join(self.cfg.data.data_path, f"{dataset}.json")
+        signal = None
+        if os.path.isfile(record):
+            with open(record) as f:
+                signal = json.load(f).get("sig_rel_unc")
+        onnx_model.metadata_props.add(key="sig_rel_unc", value=encode_sig_rel_unc(signal))
         onnx.save(onnx_model, model_path)
 
 

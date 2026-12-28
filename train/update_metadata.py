@@ -34,7 +34,7 @@ import yaml
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODELS_ONNX_DIR = os.path.join(BASE_DIR, "models_onnx")
 
-from olll_metadata import MODEL_AUTHOR
+from olll_metadata import MODEL_AUTHOR, encode_sig_rel_unc
 
 # Reference-model keys that never survive publication. export_onnx_from_run.py
 # imports this set, so the two stages cannot drift apart.
@@ -346,6 +346,7 @@ def update_model(onnx_path: str) -> None:
                      ("y_min", y_min), ("y_max", y_max)]:
         rebuilt[key] = json.dumps(val)
     rebuilt.update(mu0_final)
+    rebuilt["sig_rel_unc"] = encode_sig_rel_unc(inherited.get("sig_rel_unc"))
 
     # Clear all metadata and rebuild
     while len(m.metadata_props) > 0:
