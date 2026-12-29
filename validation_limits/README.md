@@ -4,6 +4,8 @@ Run the commands from `OLLL-Train/validation_limits`. The cards specify
 absolute input paths for this workstation. Update them if your files move.
 Each card selects one exact export and its official ATLAS reference.
 
+Validating a different export? See [Validate a new ONNX model](#validate-a-new-onnx-model).
+
 ## Start a session
 
 From the repository root, use the existing environment on this machine.
@@ -218,6 +220,97 @@ Changing category or using an alpha other than 0.05 disables the default referen
 different reference. Input checks resolve and verify the pair without fitting.
 Grid extraction saves one row per patch with all original channel bins,
 including those later dropped for training.
+
+## Validate a new ONNX model
+
+Start with the [installation steps](#installation-and-quickstart) and run the
+commands below from `validation_limits/`. The example uses a new export of
+the Figure 14(c) EWKino model. Replace the template and mass point if your
+analysis or signal hypothesis differs.
+
+### 1. Choose a starting card
+
+**For a retrained model with the same physics selection**, copy the matching
+card and give the export its own name. Keeping local cards in a subdirectory
+also keeps them out of the nine-model loop above.
+
+```bash
+mkdir -p cards/local
+card=cards/local/my-ewkino-v2.yaml
+cp -n cards/1911.12606-EWKinos.yaml "$card"
+out=outputs/my-ewkino-v2
+```
+
+Edit `model` in the copy to point to the new ONNX file. Check every other
+absolute path, including the official tables. For a one-off comparison you
+can instead pass `--onnx /absolute/path/to/export.onnx` on **every** validation
+command using the original card. Always choose a distinct `--output-dir`
+in that case because the default output name comes from the card.
+
+**For a new analysis or hypothesis**, use the [card field guide](#reading-and-adding-cards)
+and work through these checks before fitting.
+
+1. Match `analysis` to the export's `source.arxiv`. Identify the background
+   workspace and signal patchset used for training. Check the published
+   member names and local paths separately. The validator reads the workspace
+   filename from the export and uses the first entry of `patchsets` when present.
+2. Set `bsm_process`, `masses` and `select` from the patchset metadata.
+   Select one hypothesis per mass pair. For example, opposite and same
+   neutralino signs can share masses but have different signal yields.
+   The current plotting code treats `[mN2, mN1]` as a compressed spectrum.
+   Check the axis convention before using those labels for another search.
+3. Replace the template's archive URL, DOI, checksums and official references.
+   Match the process, selection, confidence level and axes to the published
+   figure. Use `official: []` if no compatible contour exists. You can still
+   compare ONNX with pyhf. For missing tables or optional bands, use the
+   [input discovery skill](../.agents/skills/find-validation-inputs/SKILL.md).
+4. Confirm the export works with the OLLL adapter and uses `total_yields`.
+   Check channel order, removed regions, CR/VR centers, signal leakage and
+   `sig_rel_unc` against the training run. Supply missing settings only from
+   that run. A copied fallback value can silently change the matched model.
+
+### 2. Check the inputs and inspect the signal grid
+
+```bash
+python validate.py "$card" --output-dir "$out" --check-inputs --agent-help
+python validate.py "$card" --output-dir "$out" --extract-grid
+head -n 3 "$out/grid.csv"
+```
+
+These steps perform no fits. Check `report.json` for the resolved
+`config.onnx`, input hashes, metadata overrides, point count and reference
+status. If results already exist, look in `inputs.json` instead. Review
+`missing.json` for unavailable inputs. A missing optional band leaves
+the experimental shading out of the plot.
+
+Check the selected patch names and a few per-bin yields in `grid.csv`.
+Choose an actual `x,y` pair from that file. Even on a splitting plot,
+`--mass 175,160` means two absolute masses in GeV, giving a 15 GeV splitting.
+
+### 3. Test one point before running the full grid
+
+```bash
+python validate.py "$card" --mass 175,160 --output-dir "$out/trial" --resume
+```
+
+Inspect `trial/report.json` for fit failures and warnings. In
+`trial/results.json`, check that `original`, `matched` and `onnx` all
+returned results. Investigate out-of-range inputs and unexpected differences
+in the [signal construction](#signal-direction-and-likelihoods) before scaling up.
+
+### 4. Run and interpret the full comparison
+
+```bash
+python validate.py "$card" --output-dir "$out" --workers 2 --resume
+```
+
+Open `expected_bands.pdf` and compare ONNX with **matched pyhf** first.
+This comparison tests the network against the likelihood it was trained
+to approximate. Compare **matched pyhf with full pyhf** to see how the
+training choices affect the limit. Finally, compare full pyhf with the
+published contours where available. Check all three columns and review
+[failed fits, grid coverage and boundary distances](#outputs-and-limitations)
+before quoting a result. A single-point run cannot establish contour agreement.
 
 ## Reading and adding cards
 
