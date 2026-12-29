@@ -2,10 +2,10 @@
 # python validate.py cards/1911.12606-Sleptons.yaml --workers 2 --resume
 # python validate.py cards/1911.12606-Sleptons.yaml --mass 60,59.5 --output-dir outputs/trial/1911.12606-Sleptons --resume
 analysis: '1911.12606'
-model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2018-16_Sleptons_20261125_msv0.0.1_32SR_6CR_NoSRsRemoved_NoSigUnc.onnx
-archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606.tar.gz
-workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606/statistical_models/Sleptons_bkgonly.json
-patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606/statistical_models/Sleptons_patchset.json
+model: ATLAS-SUSY-2018-16_Sleptons_20261125_msv0.0.1_32SR_6CR_NoSRsRemoved_NoSigUnc.onnx
+archive: ../../data/1911.12606.tar.gz
+workspace_file: ../../data/1911.12606/statistical_models/Sleptons_bkgonly.json
+patchset_file: ../../data/1911.12606/statistical_models/Sleptons_patchset.json
 # Published names inside the archive (metadata may override these).
 workspace: statistical_models/Sleptons_bkgonly.json
 patchset: statistical_models/Sleptons_patchset.json
@@ -19,7 +19,7 @@ select:
 alpha: 0.05
 sig_rel_unc: null
 official:
-- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1393095.json
+- file: ../references/1393095.json
   convention: observed
   figure: 16(a)
   process: Sleptons
@@ -29,8 +29,8 @@ official:
   select:
     chirality: degenerate
   delta_mass: true
-- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1393094.json
-  band_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/bands/1393094-band.json
+- file: ../references/1393094.json
+  band_file: ../references/bands/1393094-band.json
   band_sha256: 710ff2db6507b326476116d3213be9d75c2991986b8949a8003e412c116d1610
   convention: expected
   figure: 16(a)

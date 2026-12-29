@@ -2,10 +2,10 @@
 # python validate.py cards/1911.06660.yaml --workers 2 --resume
 # python validate.py cards/1911.06660.yaml --mass 120,1 --output-dir outputs/trial/1911.06660 --resume
 analysis: '1911.06660'
-model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2018-04_20260910_msv0.0.1_2SR_0CR_NoSRsRemoved_NoSigUnc.onnx
-archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.06660.tar.gz
-workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.06660/Region-combined/BkgOnly.json
-patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.06660/Region-combined/patchset.json
+model: ATLAS-SUSY-2018-04_20260910_msv0.0.1_2SR_0CR_NoSRsRemoved_NoSigUnc.onnx
+archive: ../../data/1911.06660.tar.gz
+workspace_file: ../../data/1911.06660/Region-combined/BkgOnly.json
+patchset_file: ../../data/1911.06660/Region-combined/patchset.json
 # Published names inside the archive (metadata may override these).
 workspace: Region-combined/BkgOnly.json
 patchset: Region-combined/patchset.json
@@ -18,15 +18,15 @@ select: {}
 alpha: 0.05
 sig_rel_unc: null
 official:
-- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/648429.json
+- file: ../references/648429.json
   convention: observed
   figure: 7(a)
   process: Staus_LR
   doi: 10.17182/hepdata.92006.v2/t3
   url: https://www.hepdata.net/record/data/92006/648429/2
   sha256: 369a703dff755e57e896e7d8759eeb81199c323c355c1b618c69e21b61ed01d2
-- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/648430.json
-  band_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/bands/648430-band.json
+- file: ../references/648430.json
+  band_file: ../references/bands/648430-band.json
   band_sha256: e9b0fd355bebf177ac65a6c2c8c30cc140786a85d20c85a39713ec7108439a97
   convention: expected
   figure: 7(a)

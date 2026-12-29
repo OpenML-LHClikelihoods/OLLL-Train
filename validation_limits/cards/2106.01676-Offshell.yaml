@@ -2,10 +2,10 @@
 # python validate.py cards/2106.01676-Offshell.yaml --workers 2 --resume
 # python validate.py cards/2106.01676-Offshell.yaml --mass 200,180 --output-dir outputs/trial/2106.01676-Offshell --resume
 analysis: '2106.01676'
-model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2019-09_Offshell_20261221_msv0.0.1_31SR_2CR_NoSRsRemoved_NoSigUnc.onnx
-archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/2106.01676.tar.gz
-workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/2106.01676/bkg_offshell.json
-patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/2106.01676/offshell_winobino_plus_patchset.json
+model: ATLAS-SUSY-2019-09_Offshell_20261221_msv0.0.1_31SR_2CR_NoSRsRemoved_NoSigUnc.onnx
+archive: ../../data/2106.01676.tar.gz
+workspace_file: ../../data/2106.01676/bkg_offshell.json
+patchset_file: ../../data/2106.01676/offshell_winobino_plus_patchset.json
 # Published names inside the archive (metadata may override these).
 workspace: bkg_offshell.json
 patchset: offshell_winobino_plus_patchset.json
@@ -18,14 +18,14 @@ select: {}
 alpha: 0.05
 sig_rel_unc: null
 official:
-- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1342995.json
+- file: ../references/1342995.json
   convention: observed
   figure: 16(a)
   process: Offshell
   doi: 10.17182/hepdata.95751.v2/t29
   url: https://www.hepdata.net/record/data/95751/1342995/2
   sha256: 2f3594913dfc964b65db9d494f39580a89413a06d372a6a4a71b24ff7ed6c448
-- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1342996.json
+- file: ../references/1342996.json
   convention: expected
   figure: 16(a)
   process: Offshell

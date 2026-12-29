@@ -1,7 +1,7 @@
 # Run the paper models
 
-Run the commands from `OLLL-Train/validation_limits`. The cards specify
-absolute input paths for this workstation. Update them if your files move.
+Run the commands from `OLLL-Train/validation_limits`. The cards use ONNX
+filenames and resolve relative paths from the directory containing each YAML file.
 Each card selects one exact export and its official ATLAS reference.
 
 Validating a different export? See [Validate a new ONNX model](#validate-a-new-onnx-model).
@@ -17,7 +17,15 @@ export OPENBLAS_NUM_THREADS=1
 ```
 
 On a new machine follow the [installation steps](#installation-and-quickstart).
-Set `model` to the full path of any compatible ONNX file. See the
+Place or symlink each ONNX file beside its YAML card to use the commands
+below unchanged. Model files and links under `cards/` are ignored by Git.
+To keep your exports elsewhere, pass the model directory on each run.
+
+```bash
+python validate.py cards/1911.06660.yaml --onnx-dir /path/to/models --check-inputs
+```
+
+See the
 [card path examples](#reading-and-adding-cards) for data and reference paths.
 
 ## Choose a model
@@ -133,6 +141,18 @@ python validate.py cards/alternate/1911.12606-EWKinos-14b.yaml --workers 2 --res
 python validate.py cards/alternate/1911.12606-EWKinos-unc22-14b.yaml --workers 2 --resume
 ```
 
+## Test four and eight outputs
+
+The [MSE](cards/local/stau470-MSE.yaml) and
+[HETEROSC](cards/local/stau470-HETEROSC.yaml) cards target the 470-row
+stau experiment. Supply the corresponding exports locally. Both use the
+same 57 published mass points.
+
+```bash
+python validate.py cards/local/stau470-MSE.yaml --workers 2 --resume
+python validate.py cards/local/stau470-HETEROSC.yaml --workers 2 --resume
+```
+
 ## Check or run all nine
 
 The first loop checks local files and reference checksums without fits.
@@ -241,8 +261,9 @@ cp -n cards/1911.12606-EWKinos.yaml "$card"
 out=outputs/my-ewkino-v2
 ```
 
-Edit `model` in the copy to point to the new ONNX file. Check every other
-absolute path, including the official tables. For a one-off comparison you
+Edit `model` in the copy to point to the new ONNX file. Moving the card
+one directory deeper requires adding `../` to each relative data and
+reference path, including the optional band file. For a one-off comparison you
 can instead pass `--onnx /absolute/path/to/export.onnx` on **every** validation
 command using the original card. Always choose a distinct `--output-dir`
 in that case because the default output name comes from the card.
@@ -326,9 +347,8 @@ alpha: 0.05
 ```
 
 Copy a complete card and edit the selection and input fields together.
-The supplied cards contain **absolute paths for this workstation**. Update
-them if you move the files. Relative paths, if used, resolve against the YAML
-directory. `--onnx` overrides the card's model, and `--onnx-dir` replaces
+The supplied cards use filenames for models and relative paths for data
+and references. Absolute paths also work in private cards. `--onnx` overrides the card's model, and `--onnx-dir` replaces
 only its parent directory. `--data-dir` explicitly requests the conventional
 analysis subdirectory and archive under that root.
 
@@ -350,7 +370,7 @@ paths are optional with an archive, except when requesting `--extract`.
 
 | Field | Meaning |
 |---|---|
-| `analysis`, `model` | Quoted arXiv identifier and full ONNX path |
+| `analysis`, `model` | Quoted arXiv identifier and ONNX filename or path |
 | `workspace`, `patchset` | Published JSON member names inside the archive |
 | `reference`, `archive_url`, `archive_sha256` | Published resource DOI, direct HEPData resource and verified archive digest |
 | `bsm_process`, `select` | Process label and exact coordinate filters such as `{chirality: degenerate}` |
