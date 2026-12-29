@@ -1,0 +1,45 @@
+# Python 3.11, unified CPU workflow. Run pip from the repository root.
+# For CPU builds, install torch and torchvision from the PyTorch CPU index first.
+
+# Sampling
+numpy==2.0.2
+scipy==1.15.0
+pandas==2.3.3
+pyyaml==6.0.2
+matplotlib==3.10.6
+onnx==1.18.0
+onnxruntime==1.30.0
+pyhf==0.7.6
+spey==0.2.7
+spey-pyhf==0.2.2
+tensorflow==2.18.0
+tf-keras==2.18.0
+tensorflow-probability==0.25.0
+jax==0.4.31
+jaxlib==0.4.31
+tqdm==4.67.1
+tqdm-loggable==0.2
+prettytable==3.16.0
+colorama==0.4.6
+
+# Validation
+jsonpatch==1.49
+contourpy==1.3.3
+
+# Training and export
+torch==2.14.1
+torchvision==0.29.1
+hydra-core==1.3.7
+omegaconf==2.3.1
+scikit-learn==1.9.1
+mlflow==3.16.1
+mup==1.0.0
+lion-pytorch==0.2.5
+torch-ema==0.3
+schedulefree==1.4.1
+einops==0.8.2
+opt-einsum==3.4.0
+torch-geometric==2.8.0.post1
+
+# OLLL adapter and metadata validator
+-e ../OLLL
