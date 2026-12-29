@@ -11,6 +11,9 @@ The two main pipeline stages:
 - [`train/`](train/README.md) — the training pipeline. Turn sampled data into a
   model, then export it to ONNX. Entry point: `python run.py` (Hydra).
 
+Use [physics validation](validation_limits/README.md) to compare published ONNX models with the original and training-matched pyhf likelihoods and ATLAS exclusion contours.
+See the [per-model commands](validation_limits/README.md#run-one-model) to run each paper export.
+
 Workflow: `sampling/ → tables/ → train/data/ → train/ → train/runs/... → ONNX → hep_olll` (the OLLL adapter).
 
 - `data/` — raw workspace tarballs, one per ATLAS analysis (keyed by arXiv ID); input to `sampling/`.

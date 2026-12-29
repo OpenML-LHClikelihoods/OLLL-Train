@@ -1,0 +1,39 @@
+# Chargino pairs via WW, Figure 7(a). Run from validation_limits/
+# python validate.py cards/1908.08215.yaml --workers 2 --resume
+# python validate.py cards/1908.08215.yaml --mass 125,1 --output-dir outputs/trial/1908.08215 --resume
+analysis: '1908.08215'
+model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2018-32_20260910_msv0.0.1_36SR_3CR_NoSRsRemoved_NoSigUnc.onnx
+archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1908.08215.tar.gz
+workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1908.08215/bkgonly.json
+patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1908.08215/C1C1WW_patchset.json
+# Published names inside the archive (metadata may override these).
+workspace: bkgonly.json
+patchset: C1C1WW_patchset.json
+reference: https://doi.org/10.17182/hepdata.89413.v4/r5
+bsm_process: C1C1WW
+masses:
+- mC1
+- mN1
+select: {}
+alpha: 0.05
+sig_rel_unc: null
+official:
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1326617.json
+  convention: observed
+  figure: 7(a)
+  process: C1C1WW
+  doi: 10.17182/hepdata.89413.v4/t19
+  url: https://www.hepdata.net/record/data/89413/1326617/4
+  sha256: 1f849166c178d0adf855beeaa405c7909065e53e257b948c0b266361f37e7f0a
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1326618.json
+  band_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/bands/1326618-band.json
+  band_sha256: 013f7d20bfa72760c1a2eda17fda72651b3950719f7d2fca74deb50a9ac07e4b
+  convention: expected
+  figure: 7(a)
+  process: C1C1WW
+  doi: 10.17182/hepdata.89413.v4/t20
+  url: https://www.hepdata.net/record/data/89413/1326618/4
+  sha256: 6b97efa49399c1606927e2b6e06580e88dd7f3f8c66fed46af7f50a4938b89ee
+CR_center: obs
+archive_url: https://www.hepdata.net/record/resource/2917462?view=true
+archive_sha256: 316fc65822657f39987a62a056bdb001f97123e3af037c9e282e95d5eb021385

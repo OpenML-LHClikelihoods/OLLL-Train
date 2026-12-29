@@ -1,0 +1,45 @@
+# Degenerate sleptons, Figure 16(a). Run from validation_limits/
+# python validate.py cards/1911.12606-Sleptons-unc22.yaml --workers 2 --resume
+# python validate.py cards/1911.12606-Sleptons-unc22.yaml --mass 60,59.5 --output-dir outputs/trial/1911.12606-Sleptons-unc22 --resume
+analysis: '1911.12606'
+model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2018-16_Sleptons_20261106_msv0.0.1_32SR_6CR_NoSRsRemoved_WithSigUnc.onnx
+archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606.tar.gz
+workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606/statistical_models/Sleptons_bkgonly.json
+patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606/statistical_models/Sleptons_patchset.json
+# Published names inside the archive (metadata may override these).
+workspace: statistical_models/Sleptons_bkgonly.json
+patchset: statistical_models/Sleptons_patchset.json
+reference: https://doi.org/10.17182/hepdata.91374.v5/r6
+bsm_process: Sleptons
+masses:
+- mL
+- mN1
+select:
+  chirality: degenerate
+alpha: 0.05
+sig_rel_unc: 0.22
+official:
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1393095.json
+  convention: observed
+  figure: 16(a)
+  process: Sleptons
+  doi: 10.17182/hepdata.91374.v5/t10
+  url: https://www.hepdata.net/record/data/91374/1393095/5
+  sha256: 2fa38296122db73e1c2fc0bc26d48fa73ade74584419339f6f73e60d1085a844
+  select:
+    chirality: degenerate
+  delta_mass: true
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1393094.json
+  band_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/bands/1393094-band.json
+  band_sha256: 710ff2db6507b326476116d3213be9d75c2991986b8949a8003e412c116d1610
+  convention: expected
+  figure: 16(a)
+  process: Sleptons
+  doi: 10.17182/hepdata.91374.v5/t9
+  url: https://www.hepdata.net/record/data/91374/1393094/5
+  sha256: 86b0e28d24caa1388ebdbef18e9a11f235214dd0fa2f0ceb19182fbfc986f576
+  select:
+    chirality: degenerate
+  delta_mass: true
+archive_url: https://www.hepdata.net/record/resource/3063269?view=true
+archive_sha256: 93a133c25dfeb9774cf9ecb088f3e09cde67bbb3550707b72a03914c03f33e8e

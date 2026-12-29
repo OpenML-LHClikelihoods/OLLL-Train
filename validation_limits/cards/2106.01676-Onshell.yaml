@@ -1,0 +1,36 @@
+# On-shell WZ, wino–bino (+), Figure 16(a). Run from validation_limits/
+# python validate.py cards/2106.01676-Onshell.yaml --workers 2 --resume
+# python validate.py cards/2106.01676-Onshell.yaml --mass 200,50 --output-dir outputs/trial/2106.01676-Onshell --resume
+analysis: '2106.01676'
+model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2019-09_Onshell_20261105_msv0.0.1_20SR_3CR_NoSRsRemoved_NoSigUnc.onnx
+archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/2106.01676.tar.gz
+workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/2106.01676/bkg_onshell.json
+patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/2106.01676/onshell_winobino_plus_patchset.json
+# Published names inside the archive (metadata may override these).
+workspace: bkg_onshell.json
+patchset: onshell_winobino_plus_patchset.json
+reference: https://doi.org/10.17182/hepdata.95751.v2/r3
+bsm_process: Onshell
+masses:
+- mNLSP
+- mLSP
+select: {}
+alpha: 0.05
+sig_rel_unc: null
+official:
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1342997.json
+  convention: observed
+  figure: 16(a)
+  process: Onshell
+  doi: 10.17182/hepdata.95751.v2/t31
+  url: https://www.hepdata.net/record/data/95751/1342997/2
+  sha256: a29759f9107b4040fd942e8db1d41f2b598d66db998e5bf2c9b3d43af65a0bed
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1342998.json
+  convention: expected
+  figure: 16(a)
+  process: Onshell
+  doi: 10.17182/hepdata.95751.v2/t32
+  url: https://www.hepdata.net/record/data/95751/1342998/2
+  sha256: 439c3d0e6706f27c545ffaa9ea2c993787ad0329e06f62fdacaffc67759c2eb0
+archive_url: https://www.hepdata.net/record/resource/4501892?view=true
+archive_sha256: 444b5af3a4e31ae4c56c8ccd98fca7429c4a479736c762430ec6895717583dc9

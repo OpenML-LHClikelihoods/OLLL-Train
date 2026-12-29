@@ -1,0 +1,45 @@
+# Wino–bino, same signs, Figure 14(c). Run from validation_limits/
+# python validate.py cards/1911.12606-EWKinos.yaml --workers 2 --resume
+# python validate.py cards/1911.12606-EWKinos.yaml --mass 175,160 --output-dir outputs/trial/1911.12606-EWKinos --resume
+analysis: '1911.12606'
+model: /home/humberto/Documentos/work/ML-likelihoods/OLLL/ONNX_paper/ATLAS-SUSY-2018-16_EWKinos_20261204_msv0.0.1_38SR_6CR_1l1TSRsRemoved_NoSigUnc.onnx
+archive: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606.tar.gz
+workspace_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606/statistical_models/EWKinos_bkgonly.json
+patchset_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/data/1911.12606/statistical_models/EWKinos_patchset.json
+# Published names inside the archive (metadata may override these).
+workspace: statistical_models/EWKinos_bkgonly.json
+patchset: statistical_models/EWKinos_patchset.json
+reference: https://doi.org/10.17182/hepdata.91374.v5/r6
+bsm_process: EWKinos
+masses:
+- mN2
+- mN1
+select:
+  kind: WinoBino_noWeight
+alpha: 0.05
+sig_rel_unc: null
+official:
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1393090.json
+  band_file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/bands/1393090-band.json
+  band_sha256: 02b6799d3340d01499aa63b40d13bdb4502bb905eee8716b8ba3ece106145c4d
+  convention: expected
+  figure: 14(c)
+  process: EWKinos
+  select:
+    kind: WinoBino_noWeight
+  delta_mass: true
+  doi: 10.17182/hepdata.91374.v5/t5
+  url: https://www.hepdata.net/record/data/91374/1393090/5
+  sha256: 2160ddeba8707944640f768a401816505455322f3c08c087a959432b7464c044
+- file: /home/humberto/Documentos/work/ML-likelihoods/OLLL-Train/validation_limits/references/1393091.json
+  convention: observed
+  figure: 14(c)
+  process: EWKinos
+  select:
+    kind: WinoBino_noWeight
+  delta_mass: true
+  doi: 10.17182/hepdata.91374.v5/t6
+  url: https://www.hepdata.net/record/data/91374/1393091/5
+  sha256: f915b80a9b1b55e251e1d075d11839e3b84883658a91171b6c13c73271f83961
+archive_url: https://www.hepdata.net/record/resource/3063269?view=true
+archive_sha256: 93a133c25dfeb9774cf9ecb088f3e09cde67bbb3550707b72a03914c03f33e8e

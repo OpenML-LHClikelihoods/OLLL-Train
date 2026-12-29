@@ -1,0 +1,7 @@
+/outputs/
+/output/
+/benchmarks/
+/references/
+__pycache__/
+.ruff_cache/
+:memory:.ses
