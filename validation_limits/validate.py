@@ -64,12 +64,21 @@ def cache_path(out: Path, report: dict, resume: bool) -> Path:
     if resume and saved.exists():
         prior = json.loads(saved.read_text())
         hashes = prior.get("hashes", {})
+        # Legacy null and numeric zero inject identical signal modifiers.
+        legacy_key = raw_key(prior)
+        if prior["config"].get("sig_rel_unc") is None:
+            prior["config"]["sig_rel_unc"] = 0
+        if (
+            hashes.get("inputs.py")
+            == "50185b6a5987b507ba0204483f605d72df45393ca1012fe3313548473c619c87"
+        ):
+            hashes["inputs.py"] = report["hashes"]["inputs.py"]
         # This loader revision only differed in how it located the JSON pair.
         if (
             hashes.get("inputs.py")
             == "e31da905e7134e8649e61abb389fe18ba4d049d9d741df22fffb387ec42a465f"
         ):
-            old_key = raw_key(prior)
+            old_key = legacy_key
             hashes["inputs.py"] = report["hashes"]["inputs.py"]
             if key_for(prior) == key_for(report):
                 return out / "cache" / old_key

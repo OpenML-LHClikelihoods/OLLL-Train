@@ -16,7 +16,7 @@ masses:
 - mN1
 select: {}
 alpha: 0.05
-sig_rel_unc: null
+sig_rel_unc: 0
 official:
 - file: ../references/1326617.json
   convention: observed

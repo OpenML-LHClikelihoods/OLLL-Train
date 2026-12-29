@@ -382,8 +382,8 @@ Metadata wins over conflicting training settings. Warnings retain both values.
 Fallback fields use the ONNX names `channels`, `obs_yields`, `bkg_yields`,
 `input_type`, `x_min`, `x_max`, `remove_channels`, `removeCRsVRs`, `fit_bkg`,
 `sig_rel_unc`, `CR_center`, `VR_center`, `signal_leakage_CR` and
-`signal_leakage_VR`. A null uncertainty explicitly disables the additional
-signal systematic. A null region center carries no location. The two older
+`signal_leakage_VR`. The default `sig_rel_unc: 0` disables the additional signal systematic.
+Legacy `null` values are read as zero. A null region center carries no location. The two older
 retained-CR exports use card value `obs` consistent with their recorded
 scan intervals and the sampler's central values. Missing required settings
 stop calculation. The external adapter also requires its preprocessing metadata.

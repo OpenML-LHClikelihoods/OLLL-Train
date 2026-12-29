@@ -80,21 +80,21 @@ GENERATION_KEYS = [
     "signal_leakage_VR", "signal_leakage_VR_spread", "signal_leakage_VR_sign",
     "lower_limits", "upper_limits", "initial_lower_limits",
     "folder_name", "filtering_applied",
-    # Positive relative signal uncertainty, or JSON null when absent or zero.
+    # Relative signal uncertainty defaults to numeric zero.
     "sig_rel_unc",
 ]
 LEGACY_SPELLINGS = {"start method": "start_method", "scan": "scans"}
 
 
-def encode_sig_rel_unc(value=None):
+def encode_sig_rel_unc(value=0):
     """Encode a sampling value or an inherited ONNX string as JSON metadata."""
     if isinstance(value, str):
         value = json.loads(value)
     if value is None:
-        return "null"
+        return "0"
     if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
         raise ValueError(f"Invalid sig_rel_unc: {value!r}")
-    return json.dumps(value) if value > 0 else "null"
+    return json.dumps(value) if value > 0 else "0"
 
 
 def normalize_generation(raw):

@@ -137,6 +137,18 @@ class Mechanics(unittest.TestCase):
         polys = list(polygons(points, np.array([[0, 1, 2]]), lo, lo + 0.02, 0.05))
         np.testing.assert_allclose(sorted(polys[0][:, 0]), [0.2, 0.2, 0.4, 0.4])
 
+    def test_signal_metadata(self):
+        with patch.object(sys, "path", [str(Path("../train").resolve()), *sys.path]):
+            from olll_metadata import encode_sig_rel_unc
+
+        self.assertEqual(encode_sig_rel_unc(), "0")
+        for value in (0, 0.0, None, "null", "0.0"):
+            self.assertEqual(encode_sig_rel_unc(value), "0")
+        self.assertEqual(encode_sig_rel_unc("0.22"), "0.22")
+        for value in (False, -1, float("nan")):
+            with self.assertRaises(ValueError):
+                encode_sig_rel_unc(value)
+
     def test_cache(self):
         report = dict(config={"analysis": "test"}, hashes={}, versions={})
         before = key_for(report)
@@ -240,8 +252,8 @@ class Paper(unittest.TestCase):
         d = card("1911.06660")
         warnings = []
         c = resolve(dict(d, sig_rel_unc=0.22), Path(d["model"]), warnings)
-        self.assertIn("None overrides card 0.22", warnings[0])
-        self.assertIsNone(c["sig_rel_unc"])
+        self.assertIn("0 overrides card 0.22", warnings[0])
+        self.assertEqual(c["sig_rel_unc"], 0)
         b, p, _ = pair(None, c)
         self.assertEqual(len(select_points(p, c, [])), 57)
         full, signal = extract(b, select_points(p, c, [(120, 1)])[0][1])

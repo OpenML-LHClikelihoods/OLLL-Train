@@ -29,6 +29,11 @@ def resolve(card: dict, path: Path, warnings: list) -> dict:
     if "patchsets" in meta:
         meta["patchset"] = meta["patchsets"][0]
     config = dict(card)
+    # Legacy exports used JSON null for an explicitly disabled systematic.
+    if config.get("sig_rel_unc") is None:
+        config["sig_rel_unc"] = 0
+    if "sig_rel_unc" in meta and meta["sig_rel_unc"] is None:
+        meta["sig_rel_unc"] = 0
     for key in [
         "workspace",
         "patchset",

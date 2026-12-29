@@ -17,7 +17,7 @@ masses:
 select:
   kind: WinoBino_noWeight
 alpha: 0.05
-sig_rel_unc: null
+sig_rel_unc: 0
 official:
 - file: ../references/1393090.json
   band_file: ../references/bands/1393090-band.json

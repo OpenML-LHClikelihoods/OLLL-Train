@@ -69,7 +69,7 @@ rows, passes the OLLL v0.1 validator (`hep_olll.olllValidator`) and loads in
 
 Every exported ONNX file includes `sig_rel_unc` in its metadata. A positive
 value is the relative signal uncertainty used in sampling (e.g. `0.22` for 22%).
-Zero or missing values are stored as JSON `null`. This field is independent
+Zero, missing and legacy `null` values are stored as JSON `0`. This field is independent
 of the prediction uncertainties learned with HETEROSC.
 
 Inference is done through `hep_olll.nnAdapter.NNAdapter`, which reapplies the
