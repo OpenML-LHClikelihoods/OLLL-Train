@@ -14,7 +14,7 @@ from matplotlib.collections import PolyCollection
 from matplotlib.tri import Triangulation
 from scipy.special import log_ndtr
 
-from compressed import SplittingMesh
+from compressed import SplittingMesh, uses_splitting, splitting_labels, splitting_ticks
 from inputs import digest
 from locations import load_card
 from plots import MODES
@@ -177,7 +177,7 @@ def write_bands(out: Path, report: dict, rows: list, contours: dict) -> None:
     x, y = np.array([(r["x"], r["y"]) for r in rows]).T
     valid = (x > y) & (y >= 0)
     indices = np.flatnonzero(valid)
-    splitting = config["masses"] == ["mN2", "mN1"]
+    splitting = uses_splitting(config)
     coords = np.column_stack(
         (x[valid], np.log(x[valid] - y[valid]) if splitting else y[valid])
     )
@@ -270,22 +270,14 @@ def write_bands(out: Path, report: dict, rows: list, contours: dict) -> None:
             ax.grid(alpha=0.12)
             ax.legend(fontsize=8, framealpha=0.9, loc="best")
             if splitting:
-                ticks = np.array([1, 1.5, 2, 3, 5, 10, 15, 25, 40, 60])
-                bottom, top = ax.get_ylim()
-                ticks = ticks[(np.log(ticks) >= bottom) & (np.log(ticks) <= top)]
-                ax.set_yticks(np.log(ticks), labels=[f"{v:g}" for v in ticks])
+                splitting_ticks(ax, logged=True)
+                xlabel, ylabel = splitting_labels(config)
+            else:
+                xlabel, ylabel = [name + " [GeV]" for name in config["masses"]]
             if col == 0:
-                ax.set_ylabel(
-                    "Mass splitting [GeV]"
-                    if splitting
-                    else config["masses"][1] + " [GeV]"
-                )
+                ax.set_ylabel(ylabel)
             if row == 1:
-                ax.set_xlabel(
-                    r"$m(\tilde{\chi}^{\pm}_1)=m(\tilde{\chi}^0_2)$ [GeV]"
-                    if config["select"].get("kind", "").startswith("WinoBino")
-                    else config["masses"][0] + " [GeV]"
-                )
+                ax.set_xlabel(xlabel)
     title = config["source"]["analysis_id"] + "   •   " + config["bsm_process"]
     if ref:
         title += "   •   Fig. " + ref["figure"]

@@ -5,6 +5,37 @@ import matplotlib.tri as tri
 import numpy as np
 
 
+def uses_splitting(config):
+    """Keep the compressed grids in log splitting even without ATLAS tables."""
+    return (
+        config["masses"] == ["mN2", "mN1"]
+        or (config["analysis"] == "1911.12606" and config["masses"] == ["mL", "mN1"])
+        or any(ref.get("delta_mass") for ref in config.get("official", []))
+    )
+
+
+def splitting_labels(config):
+    if config["masses"][0] == "mL":
+        return (
+            r"$m_{\tilde{\ell}}$ [GeV]",
+            r"$m_{\tilde{\ell}}-m_{\tilde{\chi}^0_1}$ [GeV]",
+        )
+    if config["select"].get("kind", "").startswith("WinoBino"):
+        return (
+            r"$m(\tilde{\chi}^{\pm}_1)=m(\tilde{\chi}^0_2)$ [GeV]",
+            r"$m(\tilde{\chi}^0_2)-m(\tilde{\chi}^0_1)$ [GeV]",
+        )
+    return config["masses"][0] + " [GeV]", "Mass splitting [GeV]"
+
+
+def splitting_ticks(ax, *, logged=False):
+    ticks = np.array([0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 10, 15, 25, 40, 60])
+    positions = np.log(ticks) if logged else ticks
+    bottom, top = ax.get_ylim()
+    keep = (positions >= bottom) & (positions <= top)
+    ax.set_yticks(positions[keep], labels=[f"{v:g}" for v in ticks[keep]])
+
+
 class SplittingMesh:
     """One normalized Delaunay mesh for all models and test statistics."""
 

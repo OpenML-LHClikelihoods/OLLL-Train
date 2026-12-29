@@ -34,6 +34,22 @@ class Mechanics(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Ambiguous"):
             choose(["a/x", "b/x"], "x")
 
+    def test_slepton_splitting(self):
+        from compressed import SplittingMesh, uses_splitting
+
+        for suffix in ("", "-unc22"):
+            config = card("1911.12606-Sleptons" + suffix)
+            self.assertTrue(uses_splitting(config))
+            self.assertTrue(uses_splitting(dict(config, official=[])))
+        self.assertFalse(uses_splitting(card("1911.06660")))
+        mass = np.repeat([50.0, 60.0, 100.0], 3)
+        gap = np.tile([0.3, 0.5, 1.0], 3)
+        mesh = SplittingMesh(mass, mass - gap, 101)
+        paths = mesh.paths(np.tile([0.01, 0.09, 0.2], 3), 0.05)
+        self.assertEqual(len(paths), 1)
+        x, y = paths[0].T
+        np.testing.assert_allclose(x - y, np.sqrt(0.3 * 0.5), atol=1e-9)
+
     def test_splitting_hull(self):
         from compressed import SplittingMesh
 

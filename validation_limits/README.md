@@ -257,7 +257,8 @@ and work through these checks before fitting.
 2. Set `bsm_process`, `masses` and `select` from the patchset metadata.
    Select one hypothesis per mass pair. For example, opposite and same
    neutralino signs can share masses but have different signal yields.
-   The current plotting code treats `[mN2, mN1]` as a compressed spectrum.
+   The validator interpolates in log splitting for `delta_mass: true` tables,
+   for `[mN2, mN1]` and for the 1911.12606 slepton grid `[mL, mN1]`.
    Check the axis convention before using those labels for another search.
 3. Replace the template's archive URL, DOI, checksums and official references.
    Match the process, selection, confidence level and axes to the published
@@ -502,7 +503,7 @@ For numerical inputs only, say so when invoking the skill.
   are diagnostics. For compressed spectra, `splitting` projects the same
   vertices onto a mass-splitting axis. All figures have PNG and PDF versions.
 * `boundaries.json` contains polyline vertices from linear CLs interpolation
-  on one Delaunay mesh. For EWKinos, normalize parent mass and log mass
+  on one Delaunay mesh. For EWKinos and compressed sleptons, normalize parent mass and log mass
   splitting by their respective ranges before triangulation. Evaluate CLs on
   a 601 × 601 grid augmented with all published coordinates. Stay inside the
   convex hull and mask triangles spanning more log splitting than the largest

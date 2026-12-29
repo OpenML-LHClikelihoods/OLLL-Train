@@ -12,7 +12,7 @@ import pandas as pd
 from matplotlib import tri
 from scipy.spatial import cKDTree
 
-from compressed import SplittingMesh
+from compressed import SplittingMesh, uses_splitting, splitting_labels, splitting_ticks
 
 MODES = {
     "prior": "A priori expected",
@@ -47,7 +47,7 @@ def render(
     x, y = flat.x.to_numpy(), flat.y.to_numpy()
     xy = np.column_stack((x, y))
     ok = (x > y) & (y >= 0)
-    compressed = c["masses"] == ["mN2", "mN1"]
+    compressed = uses_splitting(c)
     mesh = None
     if full_grid and len(x) > 2 and np.linalg.matrix_rank(xy - xy[0]) == 2:
         if compressed:
@@ -131,7 +131,10 @@ def render(
     selection = next(iter(c["select"].values()), c["bsm_process"])
     title = process.get(selection, selection)
     wino = selection in ("WinoBino_noWeight", "WinoBino_MllWeight")
-    if wino and c.get("official"):
+    slepton = compressed and c["masses"] == ["mL", "mN1"]
+    if slepton:
+        title = "Degenerate sleptons"
+    if (wino or slepton) and c.get("official"):
         title += "   •   ATLAS Fig. " + c["official"][0]["figure"]
     contours = {}
     for diagnostic in [False, True]:
@@ -140,8 +143,12 @@ def render(
             f"{c['source']['analysis_id']}   •   {title}   •   {100 * (1 - alpha):g}% CL exclusion"
         )
         for ax, mode in zip(axes, MODES):
-            mass(ax)
-            ax.scatter(x, y, s=7, color=".8")
+            if slepton:
+                xlabel, ylabel = splitting_labels(c)
+                ax.set(xlabel=xlabel, ylabel=ylabel, yscale="log")
+            else:
+                mass(ax)
+            ax.scatter(x, x - y if slepton else y, s=7, color=".8")
             curves = contours[mode] = {}
             for kind, (label, color, style) in STYLES.items():
                 if kind == "original" and not diagnostic:
@@ -180,8 +187,10 @@ def render(
                 if paths:
                     curves[kind] = paths
                 for i, path in enumerate(paths):
+                    u, v = path.T
                     ax.plot(
-                        *path.T,
+                        u,
+                        u - v if slepton else v,
                         color=color,
                         ls=style,
                         lw=1.8,
@@ -189,7 +198,9 @@ def render(
                         label=label if not i else None,
                     )
             if curves:
-                ax.legend(fontsize=8, frameon=False, loc="upper left")
+                ax.legend(
+                    fontsize=8, frameon=False, loc="best" if slepton else "upper left"
+                )
             if not any(k in curves for k in ("matched", "onnx")):
                 ax.text(
                     0.5,
@@ -198,12 +209,15 @@ def render(
                     transform=ax.transAxes,
                     ha="center",
                 )
-            ax.set_ylim(bottom=0)
+            if slepton:
+                splitting_ticks(ax)
+            else:
+                ax.set_ylim(bottom=0)
         save(fig, "full" if diagnostic else "limits")
     (out / "boundaries.json").write_text(
         json.dumps(contours, default=lambda a: a.tolist())
     )
-    if compressed or any(ref.get("delta_mass") for ref in c.get("official", [])):
+    if compressed:
         # Project the same contour vertices onto the compressed-spectrum axes.
         fig, axes = panels(list(MODES.values()))
         fig.suptitle(f"{title}   •   {100 * (1 - alpha):g}% CL exclusion")
@@ -224,19 +238,11 @@ def render(
                         zorder=4 if kind == "matched" else 3,
                         label=label if not i else None,
                     )
-            if wino:
-                ax.set(
-                    xlabel=r"$m(\tilde{\chi}^{\pm}_1)=m(\tilde{\chi}^0_2)$ [GeV]",
-                    ylabel=r"$m(\tilde{\chi}^0_2)-m(\tilde{\chi}^0_1)$ [GeV]",
-                )
-            else:
-                ax.set(xlabel=c["masses"][0] + " [GeV]", ylabel="Mass splitting [GeV]")
+            xlabel, ylabel = splitting_labels(c)
+            ax.set(xlabel=xlabel, ylabel=ylabel)
             if np.all(x - y > 0):
                 ax.set_yscale("log")
-                ax.set_yticks(
-                    [2, 3, 5, 10, 15, 25, 40, 60],
-                    labels=["2", "3", "5", "10", "15", "25", "40", "60"],
-                )
+                splitting_ticks(ax)
             if contours[mode]:
                 ax.legend(fontsize=8, frameon=False)
         save(fig, "splitting")
