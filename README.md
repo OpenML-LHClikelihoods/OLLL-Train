@@ -13,6 +13,8 @@ The two main pipeline stages:
 Use [physics validation](validation_limits/README.md) to compare published ONNX models with the original and training-matched pyhf likelihoods and ATLAS exclusion contours.
 See the [per-model commands](validation_limits/README.md#run-one-model) to run each paper export.
 
+See [timing comparisons](timing_comparisons/README.md) for ONNX and pyhf inference benchmarks.
+
 Workflow: `sampling/ → tables/ → train/data/ → train/ → train/runs/... → ONNX → hep_olll` (the OLLL adapter).
 
 - `data/` — raw workspace tarballs, one per ATLAS analysis (keyed by arXiv ID); input to `sampling/`.

@@ -1,7 +1,5 @@
 """Build timing, optimizer and sampler diagnostics from saved paired rows."""
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
@@ -9,8 +7,9 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
 
 from benchmark_inference import number
+from benchmark_paths import OUTPUT
 
-out = Path("outputs/inference")
+out = OUTPUT
 names = {
     "1911.06660": ("2018-04", "Staus"),
     "1908.08215": ("2018-32", "Chargino pairs"),

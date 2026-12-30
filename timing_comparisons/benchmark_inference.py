@@ -14,6 +14,9 @@ os.environ["SPEY_CHECKUPDATE"] = "OFF"
 import numpy as np
 import pyhf
 
+from benchmark_paths import OUTPUT
+
+# isort: split
 from inputs import direction, pair, resolve
 from locations import load_card
 from physics import matched
@@ -230,7 +233,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("datasets", type=Path)
     p.add_argument("cards", nargs="+", type=Path)
-    p.add_argument("--out", type=Path, default=Path("outputs/inference"))
+    p.add_argument("--out", type=Path, default=OUTPUT)
     p.add_argument("--seed", type=int, default=1804)
     p.add_argument(
         "--report-only",

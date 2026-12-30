@@ -17,13 +17,16 @@ import pyhf
 import scipy.optimize
 import spey
 
+from benchmark_paths import CARDS, OUTPUT
+
+# isort: split
 from inputs import pair, resolve
 from locations import load_card
 from physics import WorkspaceInterpreter, build_signal_modifiers
 
 
 def check(name, folder, full):
-    base = load_card(Path("cards") / (name + ".yaml"))
+    base = load_card(CARDS / (name + ".yaml"))
     c = resolve(base, Path(base["model"]), [])
     bg = pair(None, c)[0]
     info = json.loads((folder / (name + ".json")).read_text())
@@ -98,4 +101,4 @@ def check(name, folder, full):
 
 if __name__ == "__main__":
     for name in sys.argv[1:]:
-        check(name, Path("outputs/inference"), os.environ.get("ALL_MISMATCHES") == "1")
+        check(name, OUTPUT, os.environ.get("ALL_MISMATCHES") == "1")

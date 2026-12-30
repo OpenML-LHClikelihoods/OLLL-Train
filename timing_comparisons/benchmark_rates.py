@@ -7,6 +7,9 @@ from pathlib import Path
 import numpy as np
 import pyhf
 
+from benchmark_paths import CARDS, OUTPUT
+
+# isort: split
 from inputs import pair, resolve
 from locations import load_card
 from physics import matched
@@ -59,10 +62,8 @@ def rates(card, out):
 
 
 if __name__ == "__main__":
-    out = Path("outputs/inference")
-    rows = [
-        r for card in sorted(Path("cards").glob("*.yaml")) for r in rates(card, out)
-    ]
+    out = OUTPUT
+    rows = [r for card in sorted(CARDS.glob("*.yaml")) for r in rates(card, out)]
     with (out / "initial_counts.csv").open("w", newline="") as fp:
         writer = csv.DictWriter(fp, fieldnames=rows[0].keys())
         writer.writeheader()

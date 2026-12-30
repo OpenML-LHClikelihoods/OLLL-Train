@@ -13,9 +13,13 @@ from hep_olll.nnPreprocessing import (
     preprocess_features,
 )
 
-from benchmark_inference import number
+from benchmark_paths import CARDS, OUTPUT
+
+# isort: split
 from locations import load_card
 from runner import adapter
+
+from benchmark_inference import number
 
 
 def batch(nn, totals):
@@ -52,7 +56,7 @@ def batch(nn, totals):
 
 def run(name, root, folder, subset="all"):
     info = json.loads((folder / (name + ".json")).read_text())
-    model = Path(load_card(Path("cards") / (name + ".yaml"))["model"])
+    model = Path(load_card(CARDS / (name + ".yaml"))["model"])
     assert model.name == info["model"]
     nn = adapter(str(model))
     assert nn.regressor["session"].get_providers() == ["CPUExecutionProvider"]
@@ -133,10 +137,10 @@ def run(name, root, folder, subset="all"):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("datasets", type=Path)
-    p.add_argument("--out", type=Path, default=Path("outputs/inference"))
+    p.add_argument("--out", type=Path, default=OUTPUT)
     args = p.parse_args()
     rows = []
-    for card in sorted(Path("cards").glob("*.yaml")):
+    for card in sorted(CARDS.glob("*.yaml")):
         for subset in ["all", "first_pass", "retried"]:
             rows.extend(run(card.stem, args.datasets, args.out, subset))
     with (args.out / "onnx_repeats.csv").open("w", newline="") as fp:
