@@ -1,7 +1,6 @@
 # OLLL-Train
 
-All you need to produce a new ML-likelihood: neural-network surrogates for
-ATLAS SUSY-search negative-log-likelihoods (nLLs).
+All you need to produce a new neural-network surrogate for a full statistical model (currently ATLAS pyhf models).
 
 The two main pipeline stages:
 
