@@ -2,7 +2,7 @@
 # python validate.py cards/1908.08215.yaml --workers 2 --resume
 # python validate.py cards/1908.08215.yaml --mass 125,1 --output-dir outputs/trial/1908.08215 --resume
 analysis: '1908.08215'
-model: ATLAS-SUSY-2018-32_20260910_msv0.0.1_36SR_3CR_NoSRsRemoved_NoSigUnc.onnx
+model: ATLAS-SUSY-2018-32_20260910_msv0.1_36SR_3CR_NoSRsRemoved_NoSigUnc.onnx
 archive: ../../data/1908.08215.tar.gz
 workspace_file: ../../data/1908.08215/bkgonly.json
 patchset_file: ../../data/1908.08215/C1C1WW_patchset.json

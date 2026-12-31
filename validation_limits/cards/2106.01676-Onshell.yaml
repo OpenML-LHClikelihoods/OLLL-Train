@@ -2,7 +2,7 @@
 # python validate.py cards/2106.01676-Onshell.yaml --workers 2 --resume
 # python validate.py cards/2106.01676-Onshell.yaml --mass 200,50 --output-dir outputs/trial/2106.01676-Onshell --resume
 analysis: '2106.01676'
-model: ATLAS-SUSY-2019-09_Onshell_20261105_msv0.0.1_20SR_3CR_NoSRsRemoved_NoSigUnc.onnx
+model: ATLAS-SUSY-2019-09_Onshell_20261105_msv0.1_20SR_3CR_NoSRsRemoved_NoSigUnc.onnx
 archive: ../../data/2106.01676.tar.gz
 workspace_file: ../../data/2106.01676/bkg_onshell.json
 patchset_file: ../../data/2106.01676/onshell_winobino_plus_patchset.json

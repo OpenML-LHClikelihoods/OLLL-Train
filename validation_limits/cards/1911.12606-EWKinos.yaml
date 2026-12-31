@@ -2,7 +2,7 @@
 # python validate.py cards/1911.12606-EWKinos.yaml --workers 2 --resume
 # python validate.py cards/1911.12606-EWKinos.yaml --mass 175,160 --output-dir outputs/trial/1911.12606-EWKinos --resume
 analysis: '1911.12606'
-model: ATLAS-SUSY-2018-16_EWKinos_20261204_msv0.0.1_38SR_6CR_1l1TSRsRemoved_NoSigUnc.onnx
+model: ATLAS-SUSY-2018-16_EWKinos_20261204_msv0.1_38SR_6CR_1l1TSRsRemoved_NoSigUnc.onnx
 archive: ../../data/1911.12606.tar.gz
 workspace_file: ../../data/1911.12606/statistical_models/EWKinos_bkgonly.json
 patchset_file: ../../data/1911.12606/statistical_models/EWKinos_patchset.json

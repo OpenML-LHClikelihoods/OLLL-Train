@@ -2,7 +2,7 @@
 # python validate.py cards/2106.01676-Offshell.yaml --workers 2 --resume
 # python validate.py cards/2106.01676-Offshell.yaml --mass 200,180 --output-dir outputs/trial/2106.01676-Offshell --resume
 analysis: '2106.01676'
-model: ATLAS-SUSY-2019-09_Offshell_20261221_msv0.0.1_31SR_2CR_NoSRsRemoved_NoSigUnc.onnx
+model: ATLAS-SUSY-2019-09_Offshell_20261221_msv0.1_31SR_2CR_NoSRsRemoved_NoSigUnc.onnx
 archive: ../../data/2106.01676.tar.gz
 workspace_file: ../../data/2106.01676/bkg_offshell.json
 patchset_file: ../../data/2106.01676/offshell_winobino_plus_patchset.json

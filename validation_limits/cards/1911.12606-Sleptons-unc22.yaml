@@ -2,7 +2,7 @@
 # python validate.py cards/1911.12606-Sleptons-unc22.yaml --workers 2 --resume
 # python validate.py cards/1911.12606-Sleptons-unc22.yaml --mass 60,59.5 --output-dir outputs/trial/1911.12606-Sleptons-unc22 --resume
 analysis: '1911.12606'
-model: ATLAS-SUSY-2018-16_Sleptons_20261106_msv0.0.1_32SR_6CR_NoSRsRemoved_WithSigUnc.onnx
+model: ATLAS-SUSY-2018-16_Sleptons_20261106_msv0.1_32SR_6CR_NoSRsRemoved_WithSigUnc.onnx
 archive: ../../data/1911.12606.tar.gz
 workspace_file: ../../data/1911.12606/statistical_models/Sleptons_bkgonly.json
 patchset_file: ../../data/1911.12606/statistical_models/Sleptons_patchset.json

@@ -36,7 +36,7 @@ def benchmark(card, root, out, seed):
     base = load_card(card)
     model = Path(base["model"])
     c = resolve(base, model, [])
-    prefix = model.stem.replace("_msv0.0.1", "")
+    prefix = model.stem.replace("_msv0.1", "")
     (file,) = root.glob("*/" + prefix + "_base_test.npy")
     cols = file.with_name(prefix + "_columns.txt").read_text().splitlines()
     keys = [
